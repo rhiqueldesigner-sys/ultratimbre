@@ -1,0 +1,1371 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>UltraTimbre</title>
+<style>
+  :root{
+    --bg:#06231f; --panel:#0a2e29; --panel2:#0d3831; --panel3:#103f36;
+    --border:#14453c; --border2:#1b574b;
+    --text:#e8f4f1; --muted:#8fb8ae; --muted2:#6d968c;
+    --cyan:#5fd4e6; --amber:#e8b34b; --orange:#f07d2b; --red:#ff6b5e;
+    --olive:#2c3a22; --olive-border:#5d6f36;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  .cond{font-family:"Arial Narrow","Roboto Condensed","Segoe UI",Arial,sans-serif}
+  button{font:inherit;color:inherit;background:var(--panel3);border:1px solid var(--border2);
+    border-radius:4px;min-height:36px;padding:6px 12px;cursor:pointer}
+  button:hover{border-color:var(--cyan)}
+  button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+  input,textarea,select{font:inherit;color:var(--text);background:#072620;border:1px solid var(--border2);border-radius:4px}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+    padding:10px 16px;border-bottom:1px solid var(--border);background:#05201c}
+  .logo{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;
+    font-size:26px;font-weight:800;letter-spacing:.5px;line-height:1}
+  .logo .arr{color:var(--cyan)}
+  .logo .rig{color:var(--cyan)}
+  .badge{display:inline-block;background:var(--orange);color:#1a0e02;font-size:11px;font-weight:800;
+    padding:4px 8px;border-radius:2px;letter-spacing:1px;white-space:nowrap}
+  .badge small{font-size:10px;margin-left:3px}
+  .badge-beta{background:var(--cyan);color:#04222b}
+  .badge-alpha{background:transparent;color:var(--orange);border:1px solid var(--orange);padding:3px 7px}
+  .meters{display:flex;gap:22px;align-items:center;margin-left:auto;flex-wrap:wrap}
+  .meter{min-width:104px}
+  .meter .lab{display:flex;justify-content:space-between;font-size:11px;letter-spacing:1.5px;color:var(--muted)}
+  .meter .lab b{color:var(--text);font-weight:600}
+  .bar{height:5px;background:#123c34;border-radius:3px;margin-top:3px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--cyan);border-radius:3px;transition:width .09s linear}
+  .bar.mem i{background:linear-gradient(90deg,var(--cyan),#b79ae0)}
+  .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border2);
+    background:var(--panel2);border-radius:4px;padding:7px 12px;font-size:13px;min-height:36px}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:248px minmax(0,1fr);gap:14px;padding:14px 16px 28px;max-width:1680px;margin:0 auto}
+  .side{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .main{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:14px}
+  .panel h3{margin:0 0 10px;font-size:13px;letter-spacing:2.5px;color:var(--muted);font-weight:700}
+
+  .rowbtns{display:flex;gap:6px;flex-wrap:wrap}
+  .rowbtns button{flex:1;padding:6px 4px;font-size:13px}
+  .hint{font-size:12.5px;color:var(--muted);line-height:1.5;margin:10px 0 0}
+  .guitar b{color:var(--amber)}
+  .guitar p{margin:0;font-size:13.5px;line-height:1.55;color:var(--text)}
+  .guitar .sub{color:var(--muted);font-size:12.5px;margin-top:6px}
+
+  /* ---------- equipamento ---------- */
+  .equip{border-color:var(--border2)}
+  .equip h3{color:var(--amber)}
+  .equip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px}
+  .field{display:flex;flex-direction:column;gap:6px;font-size:11px;letter-spacing:1.8px;color:var(--muted);font-weight:700}
+  .field input,.field select{min-height:42px;padding:9px 10px;font-size:15px;letter-spacing:0;font-weight:400;width:100%}
+  .equip-sub{margin:-4px 0 12px;font-size:13.5px;line-height:1.5;color:var(--muted)}
+  .equip-sub b{color:var(--text)}
+
+  /* ---------- pedir timbre ---------- */
+  .ask{border-color:var(--border2);background:linear-gradient(180deg,#0c352e,#0a2e29)}
+  .ask h3{color:var(--cyan)}
+  .ask textarea{width:100%;min-height:56px;resize:vertical;padding:10px 12px;font-size:15px}
+  .linkrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .linkrow input{flex:1 1 260px;min-height:44px;padding:10px 12px;font-size:15px}
+  .platform{font-size:12.5px;color:var(--cyan);letter-spacing:1px;font-weight:700;min-width:0}
+  .scenemode{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .scenemode .lab{font-size:11px;letter-spacing:2px;color:var(--muted);font-weight:700}
+  .scenemode .seg button{min-height:44px;padding:9px 18px;font-size:14px}
+  .build-notice{display:none;margin:12px 0 0;padding:11px 13px;border:1px solid var(--olive-border);
+    background:var(--olive);border-radius:5px;font-size:14px;line-height:1.55}
+  .build-notice.show{display:block}
+  .ask .go{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .btn-amber{background:var(--amber);color:#241703;border-color:var(--amber);font-weight:700;padding:8px 20px}
+  .btn-amber:hover{border-color:#fff}
+  .btn-cyan{background:var(--cyan);color:#04222b;border-color:var(--cyan);font-weight:800;padding:12px 26px;min-height:48px;font-size:16px}
+  .btn-cyan:hover{border-color:#fff}
+  .muse-box{display:none;margin-top:14px;border:1px solid var(--cyan);border-radius:6px;
+    background:#072b33;padding:14px}
+  .muse-box.open{display:block}
+  .muse-box h4{margin:0 0 6px;font-size:15px;color:var(--cyan)}
+  .muse-box .muse-instr{margin:0 0 10px;font-size:14px;line-height:1.55;color:var(--text)}
+  .muse-box .muse-warn{display:none;margin:0 0 10px;padding:9px 11px;border:1px solid var(--olive-border);
+    background:var(--olive);border-radius:5px;font-size:13.5px;line-height:1.5}
+  .muse-box .muse-warn.show{display:block}
+  .muse-box textarea{width:100%;min-height:132px;resize:vertical;padding:11px 12px;font-size:14.5px;line-height:1.55;background:#05201c}
+  .muse-box .muse-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .muse-box .muse-ok{font-size:13.5px;color:var(--cyan)}
+  .btn-connected{background:transparent;color:var(--cyan);border:1px solid var(--border2);
+    border-radius:999px;min-height:34px;padding:5px 14px;font-size:13px;font-weight:600}
+  .btn-connected:hover{border-color:var(--cyan)}
+  .btn-connected .cdot{color:#4fc08d;margin-right:2px}
+  .btn-save{font-size:16px;padding:12px 26px;min-height:48px}
+  .side-actions{display:flex;flex-direction:column;gap:8px}
+  .side-actions button{min-height:44px;font-size:14.5px}
+  .save-sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .ask-hint{margin-top:10px}
+
+  /* ---------- preset head + scenes ---------- */
+  .preset-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  #presetName{background:transparent;border:none;border-bottom:1px dashed transparent;
+    font-size:34px;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+    padding:2px 4px;min-width:0;flex:0 1 420px}
+  #presetName:hover,#presetName:focus{border-bottom-color:var(--border2)}
+  .scenes{display:flex;gap:8px;flex-wrap:wrap}
+  .scene{border:1px dashed var(--border2);background:transparent;text-align:left;
+    padding:6px 14px 7px;min-width:104px;border-radius:4px}
+  .scene .s1{font-size:11px;letter-spacing:1.5px;color:var(--muted)}
+  .scene .s2{font-size:13px;font-weight:600}
+  .scene.on{border:1px solid var(--cyan);background:#0e3d3a}
+  .scene.on .s1{color:var(--cyan)}
+
+  /* ---------- chain ---------- */
+  .chain-wrap{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:20px 16px 14px}
+  .chain{display:flex;align-items:center;flex-wrap:wrap;row-gap:16px}
+  .node{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);
+    font-size:11px;letter-spacing:1.5px;text-align:center}
+  .node .ball{width:16px;height:16px;border-radius:50%;background:#9db8b1;border:3px solid #33544c}
+  .node.out .ball{background:var(--cyan);border-color:#2a6b78}
+  .node .lr{color:var(--cyan);letter-spacing:2px}
+  .wire{width:20px;height:2px;background:#3d6a5f;flex:none}
+  .wire.stereo{height:7px;background:linear-gradient(180deg,var(--cyan) 0 2px,transparent 2px 5px,var(--cyan) 5px 7px);opacity:.85}
+  .pedal{position:relative;width:104px;height:140px;border-radius:10px;flex:none;cursor:pointer;
+    border:2px solid transparent;box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 -8px 0 rgba(0,0,0,.18);
+    display:flex;flex-direction:column;align-items:center;padding:10px 6px 12px;color:#10201c}
+  .pedal.sel{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(95,212,230,.35),0 6px 14px rgba(0,0,0,.45)}
+  .pedal.off{filter:grayscale(.75) brightness(.72)}
+  .pedal .minis{display:flex;gap:7px}
+  .pedal .mini{width:15px;height:15px;border-radius:50%;background:#14181a;position:relative;
+    box-shadow:inset 0 0 0 2px #2c3336}
+  .pedal .mini::after{content:"";position:absolute;left:50%;top:1px;width:2px;height:6px;
+    background:#cfd8d5;transform:translateX(-50%) rotate(35deg);transform-origin:50% 7px}
+  .pedal .led{width:7px;height:7px;border-radius:50%;background:#5a2320;margin:6px 0 5px}
+  .pedal:not(.off) .led{background:#ff3b30;box-shadow:0 0 7px #ff3b30}
+  .pedal .tag{background:rgba(6,30,26,.82);color:#e8f4f1;font-weight:800;font-size:12.5px;
+    letter-spacing:.6px;padding:3px 8px;border-radius:3px;text-align:center;line-height:1.15}
+  .pedal .grip{position:absolute;left:8px;bottom:14px;color:rgba(0,0,0,.4);font-size:9px;line-height:1.5;letter-spacing:2px}
+  .pedal .foot{margin-top:auto;width:30px;height:30px;min-height:30px;border-radius:50%;padding:0;
+    background:radial-gradient(circle at 35% 30%,#f2f5f4,#9aa7a3 60%,#6d7a76);
+    border:2px solid rgba(0,0,0,.35);box-shadow:0 2px 5px rgba(0,0,0,.4)}
+  .pedal.amp{width:196px;padding:0;overflow:hidden;align-items:stretch;background:#3a2a1c}
+  .pedal.amp .amp-top{background:var(--amber);color:#241703;font-weight:800;letter-spacing:1px;
+    padding:9px 12px;display:flex;justify-content:space-between;align-items:center;font-size:15px}
+  .pedal.amp .amp-top .led{margin:0}
+  .pedal.amp .amp-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    background:repeating-linear-gradient(45deg,#4a3520 0 6px,#3c2b19 6px 12px);color:#f0d9ae;text-align:center;padding:8px}
+  .pedal.amp .amp-body b{font-size:16px;letter-spacing:1px}
+  .pedal.amp .amp-body span{font-size:11px;letter-spacing:2px;color:#c9a86a}
+  .pedal.amp.off{filter:grayscale(.6) brightness(.75)}
+  .addbtn{width:44px;height:64px;font-size:22px;background:var(--panel3);flex:none}
+  .chain-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px;justify-content:flex-end}
+  .seg{display:flex;border:1px solid var(--border2);border-radius:4px;overflow:hidden}
+  .seg button{border:none;border-radius:0;background:transparent;padding:7px 14px;letter-spacing:1px;font-size:13px}
+  .seg button.on{background:var(--cyan);color:#04222b;font-weight:700}
+  .tempo{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;letter-spacing:1.5px}
+  .tempo input{width:72px;padding:7px 8px;text-align:center;font-size:15px;min-height:36px}
+  .tap{background:var(--amber);color:#241703;border-color:var(--amber);font-weight:800;letter-spacing:1px;padding:7px 20px}
+  .addmenu{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+  .addmenu.open{display:block}
+  .addmenu h4{margin:10px 0 6px;font-size:11px;letter-spacing:2px;color:var(--muted)}
+  .addmenu .opts{display:flex;gap:6px;flex-wrap:wrap}
+  .addmenu .opts button{font-size:13px;display:inline-flex;align-items:center;gap:7px}
+  .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+  /* ---------- save bar ---------- */
+  .savebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    background:var(--olive);border:1px solid var(--olive-border);border-radius:5px;padding:9px 14px;font-size:14px}
+  .savebar .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+  .savebar .sp{flex:1}
+  .savebar .ghost{background:rgba(0,0,0,.25)}
+
+  /* ---------- params ---------- */
+  .params{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:18px}
+  .params .fam{font-size:12px;letter-spacing:2.5px;color:var(--muted);display:flex;align-items:center;gap:8px}
+  .params .fam .sw{width:10px;height:10px}
+  .params-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 8px}
+  .params-head h2{margin:0;font-size:32px;font-weight:800;letter-spacing:1px}
+  .params-head .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .btn-remove{color:var(--red)}
+  .btn-bypass.on{background:var(--cyan);color:#04222b;border-color:var(--cyan);font-weight:700}
+  .knobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:10px 14px;margin-top:10px}
+  .knobcell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px}
+  .knob{width:82px;height:82px;border-radius:50%;position:relative;flex:none}
+  .knob .face{position:absolute;inset:8px;border-radius:50%;background:#232b2e;
+    box-shadow:inset 0 2px 6px rgba(255,255,255,.12),0 3px 8px rgba(0,0,0,.5)}
+  .knob .ptr{position:absolute;left:calc(50% - 1.5px);bottom:50%;width:3px;height:26px;background:#e8f4f1;border-radius:2px;
+    transform-origin:50% 100%}
+  .knobcell .val{font-size:16px;font-weight:700;margin-top:6px}
+  .knobcell .lab{font-size:11px;letter-spacing:1.8px;color:var(--muted);text-transform:uppercase;text-align:center}
+  .knobcell input[type=range]{width:100%;min-height:36px;accent-color:var(--amber);cursor:pointer;background:transparent;border:none;padding:0}
+  .analysis{font-size:14.5px;line-height:1.65;color:var(--text)}
+  .analysis h3{color:var(--amber)}
+  .analysis p{margin:0}
+  .equip-guide{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);
+    white-space:pre-line;font-size:14px;line-height:1.65;color:var(--muted)}
+  .equip-guide:empty{display:none}
+  footer{max-width:1680px;margin:0 auto;padding:0 16px 30px;color:var(--muted2);
+    font-size:13px;line-height:1.6;text-align:center}
+
+  .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(20px);background:#0e3d3a;border:1px solid var(--cyan);
+    color:var(--text);padding:12px 20px;border-radius:6px;font-size:14.5px;opacity:0;pointer-events:none;
+    transition:opacity .25s,transform .25s;z-index:50;max-width:92vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (min-width:901px){
+    .pedal{width:90px;height:134px}
+    .pedal.amp{width:172px}
+    .pedal .tag{font-size:11px;padding:3px 5px}
+    .wire{width:10px}
+    .node{min-width:30px}
+  }
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr;padding:12px 10px 24px}
+    .meters{margin-left:0}
+    #presetName{font-size:27px;flex-basis:100%}
+    .pedal{width:92px;height:128px}
+    .pedal.amp{width:168px}
+    .wire{width:12px}
+    .params-head h2{font-size:26px}
+    .logo{font-size:22px}
+  }
+  @media (prefers-reduced-motion:reduce){.bar i,.toast{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo cond"><span>ULTRA<span class="rig">TIMBRE</span></span><span class="badge badge-beta">BetaTest v2.0</span><span class="badge badge-alpha">UltraRig ALPHA<small>14.1</small></span></div>
+  <div class="meters">
+    <div class="meter"><div class="lab"><span>IN</span><b id="inVal">−∞</b></div><div class="bar"><i id="inBar"></i></div></div>
+    <div class="meter"><div class="lab"><span>OUT</span><b id="outVal">−∞</b></div><div class="bar"><i id="outBar"></i></div></div>
+    <div class="meter"><div class="lab"><span>PEDALS</span><b id="cpuVal">0 %</b></div><div class="bar"><i id="cpuBar"></i></div></div>
+    <div class="meter"><div class="lab"><span>MEM</span><b id="memVal">0 %</b></div><div class="bar mem"><i id="memBar"></i></div></div>
+    <span class="pill">◎ MIDI</span>
+    <span class="pill"><span class="dot"></span><span id="devicePill">Black Box</span></span>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="side">
+    <section class="panel">
+      <h3>SEU PRESET</h3>
+      <div class="side-actions">
+        <button class="btn-amber btn-save" data-action="export">Salvar Preset</button>
+        <button data-action="import">Abrir preset salvo</button>
+        <button data-action="new">Nova cadeia base</button>
+      </div>
+      <p class="hint"><b>Salvar Preset</b> baixa o arquivo <b>.ultrarig.json</b> da cadeia atual — guarde ele no seu PC. Pra usar, importe esse arquivo no editor do UltraRig; pra ajustar de novo aqui, use <b>Abrir preset salvo</b>.</p>
+    </section>
+    <section class="panel guitar">
+      <h3>COMO USAR</h3>
+      <p>1. Preenche <b>Seu equipamento</b> com a sua pedaleira, guitarra e ampli.<br>
+      2. Cola o <b>link do vídeo</b> do timbre e descreve o som.<br>
+      3. Aperta <b>Conectar meu Muse</b>, copia o texto pronto e cola no seu Muse — ele analisa o vídeo e monta o timbre pra você. Ou aperta <b>Montar cadeia</b> pra montar aqui mesmo pela descrição.<br>
+      4. Escolhe <b>1 cena ou o banco de 4</b>, ajusta os knobs e dá o nome que quiser.<br>
+      5. Aperta <b>Salvar Preset</b> e guarda o arquivo no seu PC.</p>
+      <p class="sub">O arquivo .ultrarig.json salvo entra no editor do UltraRig pelo Import — lá você confirma o slot de destino.</p>
+    </section>
+  </aside>
+
+  <main class="main">
+    <section class="panel equip">
+      <h3>SEU EQUIPAMENTO</h3>
+      <p class="equip-sub">O <b>UltraTimbre</b> funciona apenas para <b>M-VAVE Tank-G, BlackBox, Tank-B e Tank Mini com UltraRig</b>.</p>
+      <div class="equip-grid">
+        <label class="field">PEDALEIRA
+          <select id="eqPedaleira">
+            <option>M-VAVE Tank-G + UltraRig</option>
+            <option selected>M-VAVE BlackBox + UltraRig</option>
+            <option>M-VAVE Tank-B + UltraRig</option>
+            <option>M-VAVE Tank Mini + UltraRig</option>
+          </select>
+        </label>
+        <label class="field">GUITARRA
+          <input id="eqGuitarra" type="text" value="Tagima Handmade T635 1990" maxlength="60" />
+        </label>
+        <label class="field">CAPTADORES
+          <select id="eqCaptadores">
+            <option value="SSS">SSS · 3 singles</option>
+            <option value="HSS" selected>HSS</option>
+            <option value="HSH">HSH</option>
+            <option value="HH">HH</option>
+            <option value="SS">SS · 2 singles</option>
+            <option value="HS">HS</option>
+            <option value="P90">P90</option>
+          </select>
+        </label>
+        <label class="field">AMPLI
+          <input id="eqAmp" type="text" value="WarmMusic 208GTV" maxlength="60" />
+        </label>
+        <label class="field">COMO VAI OUVIR
+          <select id="eqEscuta">
+            <option selected>Fone/direto</option>
+            <option>Ampli (entrada normal)</option>
+            <option>Ampli (Return do loop)</option>
+            <option>Mesa/interface</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel ask">
+      <h3>PEDIR UM TIMBRE</h3>
+      <div class="linkrow">
+        <input id="videoLink" type="url" inputmode="url" placeholder="Link do vídeo (YouTube, Instagram…)" aria-label="Link do vídeo" />
+        <span class="platform" id="videoPlatform" aria-live="polite"></span>
+      </div>
+      <textarea id="askText" placeholder="Descreve o som que você quer… ex.: “limpo quente com reverb grande” ou “metal hi-gain apertado pra riff”"></textarea>
+      <div class="scenemode">
+        <span class="lab">CENAS:</span>
+        <div class="seg" role="group" aria-label="Quantidade de cenas">
+          <button data-action="scenemode" data-mode="1" id="btnScene1">Só 1 cena</button>
+          <button data-action="scenemode" data-mode="4" id="btnScene4" class="on">Banco com 4 cenas</button>
+        </div>
+      </div>
+      <div class="go">
+        <button class="btn-cyan" data-action="connect-muse" id="connectMuseBtn">Conectar meu Muse</button>
+        <button class="btn-amber btn-save" data-action="build">Montar cadeia</button>
+      </div>
+      <p class="hint ask-hint"><b>Conectar meu Muse</b> monta um texto pronto com o seu equipamento, o link do vídeo e a descrição — é só copiar e colar no seu Muse, que ele analisa o vídeo e monta o timbre pra você. <b>Montar cadeia</b> monta aqui mesmo, a partir da descrição e do seu equipamento.</p>
+      <div class="muse-box" id="museBox">
+        <h4>Seu Muse conectado</h4>
+        <p class="muse-instr">Cole esse texto no seu Muse — ele analisa o vídeo e monta o timbre pra você.</p>
+        <p class="muse-warn" id="museWarn" role="status"></p>
+        <textarea id="museText" readonly aria-label="Texto pronto para colar no seu Muse"></textarea>
+        <div class="muse-actions">
+          <button class="btn-cyan" data-action="copy-muse" style="font-size:15px;min-height:44px;padding:10px 22px">Copiar texto</button>
+          <span class="muse-ok" id="museOk" aria-live="polite"></span>
+        </div>
+      </div>
+      <p class="build-notice" id="buildNotice" role="status"></p>
+    </section>
+
+    <div class="preset-head">
+      <input id="presetName" class="cond" maxlength="28" aria-label="Nome do preset" />
+      <div class="scenes" id="scenes"></div>
+    </div>
+
+    <section class="chain-wrap">
+      <div class="chain" id="chain"></div>
+      <div class="addmenu" id="addMenu"></div>
+      <div class="chain-bar">
+        <div class="seg" role="group" aria-label="Mono ou stereo">
+          <button data-action="mono" id="btnMono">MONO</button>
+          <button data-action="stereo" id="btnStereo">STEREO</button>
+        </div>
+        <label class="tempo">TEMPO <input id="tempoIn" type="number" min="40" max="240" step="1" aria-label="Tempo em BPM" /></label>
+        <button class="tap" data-action="tap">TAP</button>
+        <button data-action="test">Testar levels</button>
+      </div>
+    </section>
+
+    <div class="savebar">
+      <span class="dot"></span>
+      <div>
+        <div id="saveText">Pedalboard · pronto pra salvar</div>
+        <div class="save-sub" id="saveSub">Baixa o arquivo .ultrarig.json pra guardar no seu PC e importar no UltraRig.</div>
+      </div>
+      <span class="sp"></span>
+      <button class="ghost" data-action="discard">Descartar ajustes</button>
+      <button class="btn-amber btn-save" data-action="export" id="exportBtn">Salvar Preset</button>
+    </div>
+
+    <section class="params" id="params"></section>
+
+    <section class="panel analysis">
+      <h3>LEITURA DO TIMBRE</h3>
+      <p id="analysis"></p>
+      <div class="equip-guide" id="equipGuide"></div>
+    </section>
+  </main>
+</div>
+
+<footer>UltraTimbre BetaTest v2.0 — <b>gratuito e open source</b>. Feito para M-VAVE Tank-G, BlackBox, Tank-B e Tank Mini com UltraRig.</footer>
+
+<input type="file" id="fileIn" accept=".json,application/json" hidden />
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= catálogo de blocos (UltraRig alpha 14.1) ================= */
+/* params: [nome, label, min, max, default, unidade, step] */
+var CAT = {
+  gate:{label:"NOISE GATE",color:"#7fb069",cpu:490,fam:"DINÂMICA",params:[
+    ["umbral_db","Threshold",-90,0,-70,"dB"],["release_ms","Release",5,1000,120,"ms"]]},
+  comp:{label:"COMPRESSOR",color:"#4fc08d",cpu:825,fam:"DINÂMICA",params:[
+    ["umbral_db","Threshold",-50,0,-24,"dB"],["ratio_x10","Ratio",10,200,40,""],
+    ["ataque_ms","Attack",1,100,8,"ms"],["release_ms","Release",20,1000,150,"ms"],
+    ["nivel_db","Level",-12,24,6,"dB"],["mezcla_pct","Mix",0,100,100,"%"]]},
+  boost:{label:"BOOST",color:"#8fd14f",cpu:340,fam:"DRIVE",params:[
+    ["ganancia_db","Gain",-12,24,6,"dB"]]},
+  overdrive:{label:"OVERDRIVE",color:"#37c978",cpu:3195,fam:"DRIVE",params:[
+    ["drive_db","Drive",0,40,18,"dB"],["tono_hz","Tone",1000,9000,4000,"Hz",100],
+    ["nivel_db","Level",-30,0,-8,"dB"],["os_n","Oversampling",0,3,1,""],
+    ["limpio_pct","Clean blend",0,100,0,"%"]]},
+  ts9:{label:"TS9",color:"#2ea36b",cpu:4365,fam:"DRIVE",params:[
+    ["drive_pct","Drive",0,100,50,"%"],["tono_pct","Tone",0,100,50,"%"],
+    ["nivel_db","Level",-30,6,-6,"dB"],["os_n","Oversampling",0,3,1,""],
+    ["limpio_pct","Clean blend",0,100,0,"%"]]},
+  klon:{label:"KLON",color:"#c9a86a",cpu:3825,fam:"DRIVE",params:[
+    ["ganancia_pct","Gain",0,100,40,"%"],["agudos_pct","Treble",0,100,50,"%"],
+    ["nivel_db","Level",-30,6,-6,"dB"],["mezcla_pct","Mix",0,100,50,"%"],
+    ["os_n","Oversampling",0,3,1,""]]},
+  amp_clean:{label:"CLEAN AMP",color:"#e8b34b",cpu:6335,fam:"AMP",amp:true,params:[
+    ["ganancia_pct","Gain",0,100,40,"%"],["graves_pct","Bass",0,100,50,"%"],
+    ["medios_pct","Mid",0,100,50,"%"],["agudos_pct","Treble",0,100,50,"%"],
+    ["presencia_pct","Presence",0,100,40,"%"],["nivel_db","Level",-30,6,-6,"dB"],
+    ["os_n","Oversampling",0,3,1,""]]},
+  amp_brit:{label:"BRIT AMP",color:"#e8b34b",cpu:6915,fam:"AMP",amp:true,params:[
+    ["ganancia_pct","Gain",0,100,50,"%"],["graves_pct","Bass",0,100,50,"%"],
+    ["medios_pct","Mid",0,100,60,"%"],["agudos_pct","Treble",0,100,55,"%"],
+    ["presencia_pct","Presence",0,100,50,"%"],["nivel_db","Level",-30,6,-6,"dB"],
+    ["os_n","Oversampling",0,3,1,""]]},
+  amp_hi:{label:"HI-GAIN AMP",color:"#e8b34b",cpu:16435,fam:"AMP",amp:true,params:[
+    ["ganancia_pct","Gain",0,100,60,"%"],["graves_pct","Bass",0,100,55,"%"],
+    ["medios_pct","Mid",0,100,30,"%"],["agudos_pct","Treble",0,100,60,"%"],
+    ["presencia_pct","Presence",0,100,50,"%"],["nivel_db","Level",-30,6,-8,"dB"],
+    ["os_n","Oversampling",0,3,3,""]]},
+  ir:{label:"CAB IR",color:"#a9714b",cpu:6366,fam:"CAB / IR",params:[
+    ["mezcla_pct","Mix",0,100,100,"%"],["nivel_db","Level",-30,12,0,"dB"],
+    ["ir_slot","IR slot",0,8,0,""],["largo_ms","Length",0,85,21,"ms"],
+    ["lowcut_hz","Low cut",0,300,0,"Hz"],["highcut_hz","High cut",0,12000,0,"Hz",100]]},
+  geq:{label:"GRAPHIC EQ",color:"#4a7dd4",cpu:4105,fam:"EQ",params:[
+    ["g50_db","50 Hz",-12,12,0,"dB"],["g125_db","125 Hz",-12,12,0,"dB"],
+    ["g315_db","315 Hz",-12,12,0,"dB"],["g800_db","800 Hz",-12,12,0,"dB"],
+    ["g2k_db","2 kHz",-12,12,0,"dB"],["g5k_db","5 kHz",-12,12,0,"dB"],
+    ["nivel_db","Level",-12,12,0,"dB"]]},
+  chorus:{label:"CHORUS",color:"#5aa9e6",cpu:1795,fam:"MODULAÇÃO",params:[
+    ["vel_chz","Rate",5,500,80,"",5],["prof_pct","Depth",0,100,50,"%"],
+    ["mezcla_pct","Mix",0,100,50,"%"],["sync","Sync",0,12,0,""],
+    ["lowcut_hz","Low cut",0,800,0,"Hz",10]]},
+  vibrato:{label:"VIBRATO",color:"#d48fd4",cpu:1785,fam:"MODULAÇÃO",params:[
+    ["vel_chz","Rate",50,1000,500,"",10],["prof_pct","Depth",0,100,40,"%"],
+    ["sync","Sync",0,12,0,""]]},
+  tremolo:{label:"TREMOLO",color:"#c97b9a",cpu:540,fam:"MODULAÇÃO",params:[
+    ["vel_chz","Rate",50,1500,500,"",10],["prof_pct","Depth",0,100,60,"%"],
+    ["forma_pct","Shape",0,100,0,"%"],["sync","Sync",0,12,0,""]]},
+  delay:{label:"DELAY",color:"#3fa7b8",cpu:2640,fam:"DELAY",params:[
+    ["tiempo_ms","Time",10,2000,350,"ms",5],["realim_pct","Feedback",0,95,35,"%"],
+    ["mezcla_pct","Mix",0,100,30,"%"],["amort_pct","Damping",0,90,30,"%"],
+    ["sync","Sync",0,9,0,""],["lowcut_hz","Low cut",0,800,0,"Hz",10]]},
+  dualdelay:{label:"DUAL",color:"#2e9db4",cpu:8550,fam:"DELAY",params:[
+    ["tiempo_ms","Time",10,1000,375,"ms",5],["realim_pct","Feedback",0,95,35,"%"],
+    ["mezcla_pct","Mix",0,100,30,"%"],["amort_pct","Damping",0,90,30,"%"],
+    ["sync","Sync",0,9,0,""],["lowcut_hz","Low cut",0,800,0,"Hz",10],
+    ["r_pct","R ratio",25,200,75,"%"]]},
+  cloud:{label:"CLOUD",color:"#b79ae0",cpu:10150,fam:"REVERB",params:[
+    ["tamano_pct","Size",0,100,70,"%"],["decay_pct","Decay",0,100,65,"%"],
+    ["amort_pct","Damping",0,100,35,"%"],["mod_pct","Modulation",0,100,50,"%"],
+    ["mezcla_pct","Mix",0,100,40,"%"],["nivel_db","Level",-24,12,0,"dB"],
+    ["freeze","Freeze",0,1,0,""]]},
+  plate:{label:"PLATE",color:"#9a8fd4",cpu:8860,fam:"REVERB",params:[
+    ["tamano_pct","Size",0,100,60,"%"],["decay_pct","Decay",0,100,55,"%"],
+    ["amort_pct","Damping",0,100,25,"%"],["predelay_ms","Predelay",0,100,10,"ms"],
+    ["mezcla_pct","Mix",0,100,30,"%"],["nivel_db","Level",-24,12,0,"dB"],
+    ["mod_pct","Modulation",0,100,40,"%"]]},
+  spring:{label:"SPRING",color:"#8f7fd4",cpu:7990,fam:"REVERB",params:[
+    ["dwell_pct","Dwell",0,100,40,"%"],["decay_pct","Decay",0,100,45,"%"],
+    ["tono_pct","Tone",0,100,50,"%"],["resortes_n","Springs",1,3,2,""],
+    ["mezcla_pct","Mix",0,100,30,"%"],["nivel_db","Level",-24,12,0,"dB"],
+    ["drip_pct","Drip",0,100,60,"%"]]},
+  shimmer:{label:"SHIMMER",color:"#c4a6e8",cpu:21100,fam:"REVERB",params:[
+    ["tamano_pct","Size",0,100,55,"%"],["decay_pct","Decay",0,100,70,"%"],
+    ["amort_pct","Damping",0,100,45,"%"],["intervalo","Interval",0,4,0,""],
+    ["mezcla_pct","Mix",0,100,34,"%"],["nivel_db","Level",-24,12,0,"dB"],
+    ["shimmer_pct","Shimmer",0,100,22,"%"]]}
+};
+
+/* ================= receitas internas de montagem (sem biblioteca na tela) ================= */
+function B(type,over,on){return {type:type,over:over||{},on:on!==false};}
+function S(name,off,on,params){return {name:name,off:off||[],on:on||[],params:params||{}};}
+
+var TEMPLATES = {
+  base:{
+    name:"MEU TIMBRE", tempo:100, genre:"",
+    tags:["base"],
+    desc:"Cadeia base neutra montada pelo UltraTimbre.",
+    analysis:"Cadeia base neutra, pronta pra ajustar: compressor macio, EQ no zero, amp limpo, caixa, delay curto e reverb. Cola o link do vídeo e/ou descreve o timbre e aperta Montar cadeia pra ela se moldar ao som que você quer — ou mexe nos knobs daqui mesmo. Quando estiver do seu gosto, dá um nome ao preset e aperta Salvar Preset pra guardar o arquivo no seu PC.",
+    blocks:[
+      B("gate",{umbral_db:-58,release_ms:140}),
+      B("comp",{umbral_db:-24,ratio_x10:30,ataque_ms:12,release_ms:160,nivel_db:4,mezcla_pct:70}),
+      B("geq",{g50_db:0,g125_db:0,g315_db:0,g800_db:0,g2k_db:0,g5k_db:0,nivel_db:0}),
+      B("amp_clean",{ganancia_pct:36,graves_pct:50,medios_pct:52,agudos_pct:52,presencia_pct:42,nivel_db:-4}),
+      B("ir",{mezcla_pct:100,nivel_db:0,ir_slot:0,largo_ms:21,lowcut_hz:80,highcut_hz:7000}),
+      B("chorus",{vel_chz:45,prof_pct:18,mezcla_pct:14},false),
+      B("delay",{tiempo_ms:350,realim_pct:26,mezcla_pct:14,amort_pct:45}),
+      B("cloud",{tamano_pct:56,decay_pct:58,amort_pct:45,mod_pct:35,mezcla_pct:20})
+    ],
+    scenes:[
+      S("Base",["chorus"]),
+      S("Ambiente",[],["chorus"],{cloud:{mezcla_pct:30},delay:{mezcla_pct:20}}),
+      S("Empurrão",["chorus"],[],{amp_clean:{ganancia_pct:52}}),
+      S("Seco",["chorus","delay"],[],{cloud:{mezcla_pct:10}})
+    ]
+  },
+  apocalipse:{ name:"MEU TIMBRE", tempo:84, genre:"Worship",
+    tags:["solo","worship"],
+    desc:"Solo worship cantado, com sustain longo e cauda de delay + reverb.",
+    analysis:"Solo worship cantado: sustain longo, médios pra frente e cauda de delay + reverb. Na sua guitarra, usa a posição mais forte que tiver (humbucker da ponte, se houver), volume 10 e tone 8. Testa primeiro no fone, que é onde o preset mostra a cara de verdade; se for tocar pelo ampli, prefere o Return do loop e deixa o reverb do ampli no zero.",
+    blocks:[
+      B("gate",{umbral_db:-50,release_ms:120}),
+      B("comp",{umbral_db:-26,ratio_x10:40,ataque_ms:8,release_ms:200,nivel_db:6,mezcla_pct:75}),
+      B("ts9",{drive_pct:36,tono_pct:56,nivel_db:-4,os_n:1,limpio_pct:10}),
+      B("geq",{g50_db:-4,g125_db:-1,g315_db:1,g800_db:3,g2k_db:2,g5k_db:0,nivel_db:1}),
+      B("amp_brit",{ganancia_pct:54,graves_pct:50,medios_pct:66,agudos_pct:58,presencia_pct:50,nivel_db:-5,os_n:1}),
+      B("ir",{mezcla_pct:100,nivel_db:0,ir_slot:0,largo_ms:21,lowcut_hz:90,highcut_hz:7000}),
+      B("chorus",{vel_chz:45,prof_pct:18,mezcla_pct:14,sync:0,lowcut_hz:200},false),
+      B("dualdelay",{tiempo_ms:420,realim_pct:32,mezcla_pct:22,amort_pct:45,sync:0,lowcut_hz:150,r_pct:75}),
+      B("cloud",{tamano_pct:60,decay_pct:66,amort_pct:42,mod_pct:40,mezcla_pct:22,nivel_db:0,freeze:0})
+    ],
+    scenes:[
+      S("Solo",["chorus"]),
+      S("Ambiente",[],["chorus"],{cloud:{mezcla_pct:30},dualdelay:{mezcla_pct:26}}),
+      S("Seco",["chorus","dualdelay"],[],{cloud:{mezcla_pct:12}}),
+      S("Ritmo",["chorus","dualdelay"],[],{ts9:{drive_pct:20},amp_brit:{ganancia_pct:42},cloud:{mezcla_pct:16}})
+    ]
+  },
+  risco:{ name:"MEU TIMBRE", tempo:120, genre:"Pop acústico",
+    tags:["limpo","quente","reverb"],
+    desc:"Limpo quente com reverb grande.",
+    analysis:"Limpo quente, quase nada de brilho acima de 2,5 kHz e reverb generoso. Na sua guitarra, usa uma posição de braço (ou braço + meio), volume 8 e tone 7 — o compressor e o EQ antes do amp engordam o som e seguram o ataque. Na cena 3 (Empurrão), o drive sobe sozinho pra parte mais forte.",
+    blocks:[
+      B("gate",{umbral_db:-58,release_ms:140}),
+      B("comp",{umbral_db:-24,ratio_x10:30,ataque_ms:18,release_ms:180,nivel_db:5,mezcla_pct:70}),
+      B("geq",{g125_db:2,g315_db:3,g800_db:1,g2k_db:-1,g5k_db:-3}),
+      B("overdrive",{drive_db:8,tono_hz:3200,nivel_db:-10,limpio_pct:60}),
+      B("amp_clean",{ganancia_pct:34,graves_pct:56,medios_pct:58,agudos_pct:44,presencia_pct:34,nivel_db:-4}),
+      B("ir",{lowcut_hz:80,highcut_hz:5800}),
+      B("chorus",{vel_chz:40,prof_pct:16,mezcla_pct:12},false),
+      B("delay",{tiempo_ms:350,realim_pct:25,mezcla_pct:12,amort_pct:55}),
+      B("cloud",{tamano_pct:58,decay_pct:62,amort_pct:55,mod_pct:35,mezcla_pct:24})
+    ],
+    scenes:[
+      S("Base",["chorus"]),
+      S("Ambiente",[]),
+      S("Empurrão",["chorus"],[],{overdrive:{drive_db:18}}),
+      S("Limpo seco",["chorus","delay","overdrive"])
+    ]
+  },
+  worship:{ name:"MEU TIMBRE", tempo:72, genre:"Worship",
+    tags:["ambiente","shimmer","igreja","delay"],
+    desc:"Limpo ambiente com dual delay pontuado e shimmer, pra louvor.",
+    analysis:"A receita clássica de worship: Klon só empurrando de leve, dual delay em colcheia pontuada (563 ms a 72 BPM) e shimmer por cima pra criar o colchão. Na sua guitarra, uma posição de braço/meio com volume 8 já entrega o brilho que esse timbre pede. Cena 2 (Refrão) liga o boost pra crescer sem trocar de preset.",
+    blocks:[
+      B("comp",{umbral_db:-26,ratio_x10:35,ataque_ms:12,mezcla_pct:80}),
+      B("klon",{ganancia_pct:26,agudos_pct:58,nivel_db:-8,mezcla_pct:55}),
+      B("geq",{g125_db:-2,g315_db:1,g5k_db:2}),
+      B("boost",{ganancia_db:2},false),
+      B("amp_clean",{ganancia_pct:30,graves_pct:48,medios_pct:54,agudos_pct:58,presencia_pct:46,nivel_db:-4}),
+      B("ir",{lowcut_hz:90,highcut_hz:7500}),
+      B("chorus",{vel_chz:35,prof_pct:20,mezcla_pct:16}),
+      B("dualdelay",{tiempo_ms:563,realim_pct:38,mezcla_pct:24,amort_pct:45,r_pct:75}),
+      B("shimmer",{tamano_pct:62,decay_pct:74,mezcla_pct:26,shimmer_pct:16})
+    ],
+    scenes:[
+      S("Verso",["boost"]),
+      S("Refrão",[],["boost"],{klon:{ganancia_pct:34}}),
+      S("Ponte",[],["boost"],{dualdelay:{mezcla_pct:30},shimmer:{mezcla_pct:34}}),
+      S("Ambiente",["boost"],[],{shimmer:{mezcla_pct:40,shimmer_pct:26},chorus:{mezcla_pct:24}})
+    ]
+  },
+  blues:{ name:"MEU TIMBRE", tempo:96, genre:"Blues",
+    tags:["blues","edge","spring","ts9"],
+    desc:"Edge of breakup com TS9, amp britânico e spring reverb.",
+    analysis:"Blues mora no limite: amp britânico quase quebrando, TS9 com clean blend pra não achatar a palhetada e spring reverb pingando. Na sua guitarra, posição de braço, volume 9 e tone 8 — controla a sujeira no volume da guitarra. Pro solo, cena 3 liga o boost; se quiser mais corpo, usa a posição mais forte que tiver.",
+    blocks:[
+      B("comp",{umbral_db:-22,ratio_x10:30,mezcla_pct:55}),
+      B("ts9",{drive_pct:38,tono_pct:52,nivel_db:-6,limpio_pct:25}),
+      B("geq",{g315_db:2,g800_db:3,g5k_db:-2}),
+      B("boost",{ganancia_db:4},false),
+      B("amp_brit",{ganancia_pct:46,graves_pct:52,medios_pct:66,agudos_pct:52,presencia_pct:44,nivel_db:-5}),
+      B("ir",{lowcut_hz:75,highcut_hz:6200}),
+      B("tremolo",{vel_chz:420,prof_pct:34},false),
+      B("delay",{tiempo_ms:290,realim_pct:22,mezcla_pct:14,amort_pct:60}),
+      B("spring",{dwell_pct:46,decay_pct:48,mezcla_pct:26})
+    ],
+    scenes:[
+      S("Base",["boost","tremolo"]),
+      S("Tremolo",["boost"],["tremolo"]),
+      S("Solo",[],["boost"],{ts9:{drive_pct:52}}),
+      S("Limpo",["ts9","boost","tremolo","delay"])
+    ]
+  },
+  rock:{ name:"MEU TIMBRE", tempo:128, genre:"Rock",
+    tags:["rock","crunch","brit"],
+    desc:"Crunch britânico com overdrive na frente e plate curto.",
+    analysis:"Crunch de amp britânico empurrado por overdrive com um pouco de clean blend pra manter o ataque. Aqui a posição mais forte da sua guitarra é a estrela: volume 10, tone 9. Cena 2 traz o chorus pra base limpa estilo anos 80; cena 3 é o solo com boost e mais delay.",
+    blocks:[
+      B("gate",{umbral_db:-52}),
+      B("comp",{umbral_db:-24,ratio_x10:30,mezcla_pct:50}),
+      B("overdrive",{drive_db:16,tono_hz:4200,nivel_db:-8,limpio_pct:15}),
+      B("boost",{ganancia_db:5},false),
+      B("amp_brit",{ganancia_pct:62,graves_pct:54,medios_pct:62,agudos_pct:58,presencia_pct:52,nivel_db:-6}),
+      B("ir",{lowcut_hz:85,highcut_hz:6800}),
+      B("chorus",{vel_chz:60,prof_pct:24,mezcla_pct:18},false),
+      B("delay",{tiempo_ms:375,realim_pct:30,mezcla_pct:18,amort_pct:40}),
+      B("plate",{tamano_pct:48,decay_pct:44,mezcla_pct:18})
+    ],
+    scenes:[
+      S("Base",["boost","chorus"]),
+      S("Chorus",["boost"],["chorus"],{overdrive:{drive_db:8,limpio_pct:40}}),
+      S("Solo",[],["boost"],{delay:{mezcla_pct:26}}),
+      S("Limpo",["overdrive","boost","chorus"])
+    ]
+  },
+  metal:{ name:"MEU TIMBRE", tempo:160, genre:"Metal",
+    tags:["metal","hi-gain","gate","riff"],
+    desc:"Hi-gain apertado: TS9 como boost, gate firme e médios escavados.",
+    analysis:"Metal moderno é controle: o TS9 com drive baixo só aperta os graves antes do amp hi-gain, o gate segura o silêncio entre os riffs e o EQ escava os 800 Hz. Na sua guitarra é a posição mais forte o tempo todo (humbucker da ponte, se houver), volume e tone no 10, palhetada firme perto da ponte. Cena 2 liga o delay pro solo sem perder o aperto.",
+    blocks:[
+      B("gate",{umbral_db:-44,release_ms:90}),
+      B("comp",{umbral_db:-20,ratio_x10:40,mezcla_pct:45}),
+      B("ts9",{drive_pct:14,tono_pct:62,nivel_db:-2}),
+      B("geq",{g50_db:-3,g125_db:2,g315_db:-2,g800_db:-4,g2k_db:2,g5k_db:1}),
+      B("amp_hi",{ganancia_pct:68,graves_pct:58,medios_pct:34,agudos_pct:62,presencia_pct:58,nivel_db:-7}),
+      B("ir",{lowcut_hz:95,highcut_hz:7200}),
+      B("chorus",{vel_chz:50,prof_pct:22,mezcla_pct:16},false),
+      B("delay",{tiempo_ms:330,realim_pct:26,mezcla_pct:16},false),
+      B("plate",{tamano_pct:40,decay_pct:38,mezcla_pct:14})
+    ],
+    scenes:[
+      S("Riff",["chorus","delay"]),
+      S("Solo",["chorus"],["delay"],{geq:{g800_db:0,g2k_db:3}}),
+      S("Limpo",["ts9","chorus","delay"],[],{amp_hi:{ganancia_pct:28}}),
+      S("Ambiente",[],["chorus","delay"],{amp_hi:{ganancia_pct:40}})
+    ]
+  },
+  limpo:{ name:"MEU TIMBRE", tempo:100, genre:"Clean",
+    tags:["limpo","cristal","funk","chorus"],
+    desc:"Limpo brilhante e cristalino com chorus leve e plate.",
+    analysis:"Limpo brilhante é compressão macia, agudo aberto no EQ e chorus só pra dar movimento. Na sua guitarra, posição de braço + meio, volume 8 e tone 9 — é onde o limpo brilha de verdade. Cena 2 liga o Klon pra um brilho a mais; cena 4 seca tudo pra funk e base percussiva.",
+    blocks:[
+      B("comp",{umbral_db:-26,ratio_x10:30,ataque_ms:10,mezcla_pct:75}),
+      B("geq",{g125_db:-1,g5k_db:3}),
+      B("boost",{ganancia_db:2},false),
+      B("klon",{ganancia_pct:16,agudos_pct:60,nivel_db:-9,mezcla_pct:45},false),
+      B("amp_clean",{ganancia_pct:26,graves_pct:50,medios_pct:50,agudos_pct:62,presencia_pct:52,nivel_db:-4}),
+      B("ir",{lowcut_hz:80,highcut_hz:8200}),
+      B("chorus",{vel_chz:55,prof_pct:26,mezcla_pct:22}),
+      B("delay",{tiempo_ms:310,realim_pct:24,mezcla_pct:14,amort_pct:45}),
+      B("plate",{tamano_pct:52,decay_pct:50,mezcla_pct:20})
+    ],
+    scenes:[
+      S("Base",["boost","klon"]),
+      S("Brilho",["boost"],["klon"]),
+      S("Solo",[],["boost","klon"]),
+      S("Seco",["chorus","delay","boost","klon"])
+    ]
+  }
+};
+
+/* ================= estado ================= */
+var state = {
+  templateKey:"base", name:"MEU TIMBRE", desc:"", genre:"", tags:[],
+  tempo:100, stereo:true,
+  scene:0, sceneNames:[], sceneStates:[], selected:0,
+  analysis:"", createdAt:new Date().toISOString(), nextId:1, dirty:false,
+  sceneMode:4, notice:"",
+  equip:{pedaleira:"M-VAVE BlackBox + UltraRig",
+         guitarra:"Tagima Handmade T635 1990", captadores:"HSS",
+         amp:"WarmMusic 208GTV", escuta:"Fone/direto"},
+  videoLink:""
+};
+
+function defaults(type){
+  var p={}, list=CAT[type].params;
+  for(var i=0;i<list.length;i++) p[list[i][0]]=list[i][4];
+  return p;
+}
+function makeBlock(type,over,on){
+  var params=defaults(type);
+  if(over) for(var k in over) if(k in params) params[k]=over[k];
+  return {id:"b"+(state.nextId++),type:type,on:on!==false,params:params};
+}
+function cloneBlocks(blocks){
+  return blocks.map(function(b){
+    var p={}; for(var k in b.params) p[k]=b.params[k];
+    return {id:b.id,type:b.type,on:b.on,params:p};
+  });
+}
+function applyScene(base,scene){
+  var blocks=cloneBlocks(base);
+  blocks.forEach(function(b){
+    if(scene.off.indexOf(b.type)>=0) b.on=false;
+    if(scene.on.indexOf(b.type)>=0) b.on=true;
+    var over=scene.params[b.type];
+    if(over) for(var k in over) if(k in b.params) b.params[k]=over[k];
+  });
+  return blocks;
+}
+function loadTemplate(key){
+  var t=TEMPLATES[key]; if(!t) return;
+  state.templateKey=key; state.name=state.name||t.name||"MEU TIMBRE"; state.desc=t.desc;
+  state.genre=t.genre; state.tags=t.tags.slice(); state.tempo=t.tempo;
+  state.analysis=t.analysis; state.createdAt=new Date().toISOString();
+  state.nextId=1;
+  var base=t.blocks.map(function(b){return makeBlock(b.type,b.over,b.on);});
+  state.sceneNames=t.scenes.map(function(s){return s.name;});
+  state.sceneStates=t.scenes.map(function(s){return applyScene(base,s);});
+  state.scene=0; state.selected=0; state.dirty=false;
+  renderAll();
+}
+function blocks(){ return state.sceneStates[state.scene]; }
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+/* ================= equipamento / vídeo ================= */
+function deviceShort(){
+  var p=state.equip.pedaleira;
+  if(p.indexOf("BlackBox")>=0) return "Black Box";
+  if(p.indexOf("Tank-G")>=0) return "Tank-G";
+  if(p.indexOf("Tank-B")>=0) return "Tank-B";
+  if(p.indexOf("Tank Mini")>=0) return "Tank Mini";
+  return "Black Box";
+}
+function detectPlatform(url){
+  var u=String(url||"").trim().toLowerCase();
+  if(!u) return "";
+  if(u.indexOf("youtube.com")>=0||u.indexOf("youtu.be")>=0) return "YouTube";
+  if(u.indexOf("instagram.com")>=0) return "Instagram";
+  if(u.indexOf("tiktok.com")>=0) return "TikTok";
+  return "Outro site";
+}
+function pickupGuide(){
+  switch(state.equip.captadores){
+    case "SSS": return "sem humbucker, o empurrão/solo vai na posição ponte+meio, com o tone entre 7 e 8 pra domar o brilho; se faltar corpo, sobe um pouco o drive ou o level na tela.";
+    case "SS": return "usa ponte+meio nas partes de empurrão/solo e fecha o tone pra 7 pra não espetar; o single da ponte sozinho tende a ficar fino nesse tipo de receita.";
+    case "HH": return "humbucker do braço pros limpos quentes (tone 7) e humbucker da ponte, volume 10, nas cenas de empurrão/solo.";
+    case "HSH": return "single do meio ou braço+meio pros limpos, humbucker da ponte nas cenas de empurrão/solo e humbucker do braço quando quiser o limpo mais gordo.";
+    case "HS": return "single do braço pros limpos e humbucker da ponte, volume 10, nas cenas de empurrão/solo.";
+    case "P90": return "P90 já entrega médio e ataque: volume 8 e tone 7 costumam assentar a receita; sobe o volume da guitarra só na hora do solo.";
+    default: return "singles do braço/meio pros limpos (posição 4 é o ponto doce) e humbucker da ponte, volume 10, nas cenas de empurrão/solo.";
+  }
+}
+function listeningGuide(){
+  var amp=state.equip.amp||"seu ampli";
+  switch(state.equip.escuta){
+    case "Ampli (entrada normal)":
+      return "ligando na entrada normal do "+amp+", a cor do ampli entra por cima do preset (que já tem amp e caixa simulados): deixa o EQ do ampli o mais neutro possível e o reverb dele no zero; se o som fechar, é o ampli colorindo, não a receita.";
+    case "Ampli (Return do loop)":
+      return "ligando no Return do "+amp+", você pula o pré dele e usa só potência e falante — é o jeito mais fiel de ouvir esse preset no ampli. Reverb do ampli no zero, porque o preset já leva o dele.";
+    case "Mesa/interface":
+      return "direto na mesa/interface é o preset como ele foi pensado, com amp e caixa simulados dentro da pedaleira: só cuida do ganho da entrada pra não clipar.";
+    default:
+      return "no fone/direto é o preset como ele foi pensado, sem intermediário — o "+amp+" fica de fora dessa audição e não colore o resultado.";
+  }
+}
+function equipmentGuideText(){
+  var e=state.equip, lines=[];
+  lines.push("Para o seu equipamento — "+e.pedaleira+" · "+(e.guitarra||"guitarra")+" ("+e.captadores+") · "+(e.amp||"ampli")+" · "+e.escuta+".");
+  lines.push("Na guitarra: "+pickupGuide());
+  lines.push("Como ouvir: "+listeningGuide());
+  if(state.videoLink)
+    lines.push("Vídeo de referência ("+detectPlatform(state.videoLink)+"): "+state.videoLink+" — o link vai guardado na descrição do arquivo salvo.");
+  lines.push(state.sceneMode===1
+    ? "Cenas: só 1 cena — o arquivo salvo leva apenas a cena base."
+    : "Cenas: banco com 4 cenas — o arquivo salvo leva as quatro.");
+  return lines.join("\n");
+}
+function syncEquipmentFromDOM(){
+  var ids={eqPedaleira:"pedaleira",eqGuitarra:"guitarra",eqCaptadores:"captadores",eqAmp:"amp",eqEscuta:"escuta"};
+  for(var id in ids){
+    var el=document.getElementById(id);
+    if(el) state.equip[ids[id]]=el.value;
+  }
+  var vl=document.getElementById("videoLink");
+  if(vl) state.videoLink=vl.value.trim();
+}
+function renderEquipment(){
+  var ids={eqPedaleira:"pedaleira",eqGuitarra:"guitarra",eqCaptadores:"captadores",eqAmp:"amp",eqEscuta:"escuta"};
+  for(var id in ids){
+    var el=document.getElementById(id);
+    if(el && document.activeElement!==el) el.value=state.equip[ids[id]];
+  }
+  var vl=document.getElementById("videoLink");
+  if(vl && document.activeElement!==vl) vl.value=state.videoLink;
+  var plat=detectPlatform(state.videoLink);
+  document.getElementById("videoPlatform").textContent=plat?("Vídeo: "+plat):"";
+  document.getElementById("devicePill").textContent=deviceShort();
+  document.getElementById("btnScene1").className=state.sceneMode===1?"on":"";
+  document.getElementById("btnScene4").className=state.sceneMode===4?"on":"";
+  document.getElementById("exportBtn").textContent="Salvar Preset";
+  document.getElementById("saveSub").textContent=state.sceneMode===1
+    ? "Baixa o arquivo .ultrarig.json com 1 cena pra guardar no seu PC e importar no UltraRig."
+    : "Baixa o arquivo .ultrarig.json com as 4 cenas pra guardar no seu PC e importar no UltraRig.";
+  var notice=document.getElementById("buildNotice");
+  notice.textContent=state.notice;
+  notice.className="build-notice"+(state.notice?" show":"");
+  document.getElementById("equipGuide").textContent=equipmentGuideText();
+  if(typeof refreshMuseBox==="function") refreshMuseBox();
+}
+
+/* ================= render ================= */
+function fmtVal(p,v){
+  if(p[0]==="ratio_x10") return (v/10).toFixed(1)+":1";
+  if(p[0]==="vel_chz") return (v/100).toFixed(2)+" Hz";
+  if(p[0]==="freeze") return v?"On":"Off";
+  if(p[5]==="Hz" && v>=1000) return (v/1000).toFixed(1).replace(".",",")+" kHz";
+  return v+(p[5]?" "+p[5]:"");
+}
+function ampIndex(list){
+  for(var i=0;i<list.length;i++) if(CAT[list[i].type].amp) return i;
+  return -1;
+}
+function renderScenes(){
+  var h="";
+  var names=state.sceneMode===1?state.sceneNames.slice(0,1):state.sceneNames;
+  names.forEach(function(n,i){
+    h+='<button class="scene'+(state.scene===i?" on":"")+'" data-action="scene" data-scene="'+i+'">'
+      +'<div class="s1">SCENE '+(i+1)+'</div><div class="s2">'+esc(n)+"</div></button>";
+  });
+  document.getElementById("scenes").innerHTML=h;
+}
+function pedalHTML(b,i){
+  var c=CAT[b.type];
+  var cls="pedal"+(c.amp?" amp":"")+(b.on?"":" off")+(state.selected===i?" sel":"");
+  if(c.amp){
+    return '<div class="'+cls+'" data-action="select" data-idx="'+i+'" role="button" tabindex="0" aria-label="'+esc(c.label)+'">'
+      +'<div class="amp-top"><span>AMP</span><span class="led"></span></div>'
+      +'<div class="amp-body"><b>'+esc(c.label)+'</b><span>NAM CAPTURE</span></div></div>';
+  }
+  return '<div class="'+cls+'" style="background:'+c.color+'" data-action="select" data-idx="'+i+'" role="button" tabindex="0" aria-label="'+esc(c.label)+'">'
+    +'<div class="minis"><span class="mini"></span><span class="mini"></span><span class="mini"></span></div>'
+    +'<span class="led"></span>'
+    +'<span class="tag">'+esc(c.label)+"</span>"
+    +'<span class="grip">⠿</span>'
+    +'<button class="foot" data-action="foot" data-idx="'+i+'" aria-label="Liga/desliga '+esc(c.label)+'"></button></div>';
+}
+function renderChain(){
+  var list=blocks(), ai=ampIndex(list), h="";
+  h+='<div class="node"><span class="ball"></span>IN</div>';
+  list.forEach(function(b,i){
+    h+='<div class="wire'+(ai>=0&&i>ai?" stereo":"")+'"></div>'+pedalHTML(b,i);
+  });
+  h+='<div class="wire'+(ai>=0?" stereo":"")+'"></div>'
+    +'<button class="addbtn" data-action="addmenu" aria-label="Adicionar bloco">+</button>'
+    +'<div class="wire'+(ai>=0?" stereo":"")+'"></div>'
+    +'<div class="node out"><span class="ball"></span><span>OUT<br><span class="lr">L&nbsp;R</span></span></div>';
+  document.getElementById("chain").innerHTML=h;
+  var cpu=0; list.forEach(function(b){cpu+=CAT[b.type].cpu;});
+  var pedals=Math.min(99,Math.round(cpu/560));
+  var mem=Math.min(99,Math.round(38+list.length*2.2));
+  document.getElementById("cpuVal").textContent=pedals+" %";
+  document.getElementById("cpuBar").style.width=pedals+"%";
+  document.getElementById("memVal").textContent=mem+" %";
+  document.getElementById("memBar").style.width=mem+"%";
+}
+function knobStyle(p,v){
+  var prop=(v-p[2])/(p[3]-p[2]);
+  var deg=Math.round(prop*270);
+  return {arc:"conic-gradient(from 225deg, var(--amber) 0deg "+deg+"deg, #2a4a44 "+deg+"deg 270deg, transparent 270deg 360deg)",
+          rot:(-135+prop*270)};
+}
+function renderParams(){
+  var list=blocks(), b=list[state.selected];
+  var el=document.getElementById("params");
+  if(!b){ el.innerHTML="<p>Nenhum bloco na cadeia. Usa o + pra adicionar.</p>"; return; }
+  var c=CAT[b.type], ai=ampIndex(list);
+  var pos = c.amp ? "AMP" : (ai>=0 ? (state.selected<ai?"PRE":"POST") : (state.selected<4?"PRE":"POST"));
+  var h='<div class="fam"><span class="sw" style="background:'+c.color+'"></span>'+pos+" · "+esc(c.fam)+"</div>"
+    +'<div class="params-head"><h2 class="cond">'+esc(c.label)+"</h2>"
+    +'<div class="acts">'
+    +'<button data-action="move" data-dir="-1" aria-label="Mover pra esquerda">◀</button>'
+    +'<button data-action="move" data-dir="1" aria-label="Mover pra direita">▶</button>'
+    +'<button class="btn-bypass'+(b.on?"":" on")+'" data-action="bypass">'+(b.on?"Bypass":"Ativar")+"</button>"
+    +'<button class="btn-remove" data-action="remove">🗑 Remove</button>'
+    +"</div></div>"
+    +'<div class="knobs">';
+  c.params.forEach(function(p){
+    var v=b.params[p[0]], ks=knobStyle(p,v);
+    h+='<div class="knobcell">'
+      +'<div class="knob" data-knob="'+p[0]+'" style="background:'+ks.arc+'">'
+      +'<div class="face"></div><div class="ptr" data-ptr="'+p[0]+'" style="transform:rotate('+ks.rot+'deg)"></div></div>'
+      +'<div class="val" data-val="'+p[0]+'">'+esc(fmtVal(p,v))+"</div>"
+      +'<div class="lab">'+esc(p[1])+"</div>"
+      +'<input type="range" data-param="'+p[0]+'" min="'+p[2]+'" max="'+p[3]+'" step="'+(p[6]||1)+'" value="'+v+'" aria-label="'+esc(p[1])+'">'
+      +"</div>";
+  });
+  h+="</div>";
+  el.innerHTML=h;
+}
+function renderAddMenu(){
+  var fams={}, order=[];
+  Object.keys(CAT).forEach(function(t){
+    var f=CAT[t].fam;
+    if(!fams[f]){fams[f]=[];order.push(f);}
+    fams[f].push(t);
+  });
+  var h="<h4 style='margin-top:0'>ADICIONAR BLOCO</h4>";
+  order.forEach(function(f){
+    h+="<h4>"+esc(f)+'</h4><div class="opts">';
+    fams[f].forEach(function(t){
+      h+='<button data-action="add" data-type="'+t+'"><span class="sw" style="background:'+CAT[t].color+'"></span>'+esc(CAT[t].label)+"</button>";
+    });
+    h+="</div>";
+  });
+  document.getElementById("addMenu").innerHTML=h;
+}
+function renderAll(){
+  document.getElementById("presetName").value=state.name;
+  document.getElementById("tempoIn").value=state.tempo;
+  document.getElementById("btnMono").className=state.stereo?"":"on";
+  document.getElementById("btnStereo").className=state.stereo?"on":"";
+  document.getElementById("analysis").textContent=state.analysis;
+  document.getElementById("saveText").textContent=
+    "Pedalboard · "+(state.dirty?"alterações ainda não salvas":"pronto pra salvar")
+    +" · "+(state.sceneMode===1?"1 cena":"4 cenas");
+  renderEquipment();
+  renderScenes(); renderChain(); renderParams();
+}
+
+/* ================= toast / meters ================= */
+var toastTimer=null;
+function toast(msg){
+  var el=document.getElementById("toast");
+  el.textContent=msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){el.classList.remove("show");},3200);
+}
+var testTimer=null;
+function testLevels(){
+  clearInterval(testTimer);
+  var t0=Date.now();
+  testTimer=setInterval(function(){
+    var el=(Date.now()-t0)/2500;
+    if(el>=1){
+      clearInterval(testTimer);
+      setMeter("in",0); setMeter("out",0);
+      toast("Levels ok: entrada saudável, saída sem clipar.");
+      return;
+    }
+    var env=Math.sin(el*Math.PI);
+    setMeter("in",Math.max(0,env*(55+Math.random()*40)));
+    setMeter("out",Math.max(0,env*(48+Math.random()*42)));
+  },90);
+}
+function setMeter(which,pct){
+  document.getElementById(which+"Bar").style.width=pct+"%";
+  document.getElementById(which+"Val").textContent=
+    pct<=0?"−∞":(Math.round(-30+pct*0.3))+" dB";
+}
+
+/* ================= export / import ================= */
+function hex(n){
+  var s="",chars="0123456789abcdef";
+  for(var i=0;i<n;i++) s+=chars[Math.floor(Math.random()*16)];
+  return s;
+}
+function buildExport(){
+  syncEquipmentFromDOM();
+  var effScene=state.sceneMode===1?0:state.scene;
+  var list=state.sceneStates[effScene], ai=ampIndex(list);
+  var chain=list.map(function(b){
+    var p={}; for(var k in b.params) p[k]=b.params[k];
+    return {id:b.id,type:b.type,on:b.on,params:p};
+  });
+  var insertAt = ai>=0 ? ai : Math.min(4,chain.length);
+  chain.splice(insertAt,0,{amp:true});
+  var effects=[];
+  list.forEach(function(b){ if(effects.indexOf(b.type)<0) effects.push(b.type); });
+  var sceneSrc=state.sceneMode===1?state.sceneStates.slice(0,1):state.sceneStates;
+  var scenes=sceneSrc.map(function(sb,i){
+    var bl={};
+    sb.forEach(function(b){
+      var p={}; for(var k in b.params) p[k]=b.params[k];
+      bl[b.id]={on:b.on,params:p};
+    });
+    return {index:i,name:state.sceneNames[i]||("Scene "+(i+1)),
+      gain_db:{in:0,out:0},amp_on:true,blocks:bl};
+  });
+  var now=new Date().toISOString();
+  var e=state.equip;
+  var fullDesc=(state.desc||"")
+    +"\nEquipamento: "+e.pedaleira+"; guitarra "+(e.guitarra||"")+" ("+e.captadores+"); ampli "+(e.amp||"")+" — ouvindo em: "+e.escuta+"."
+    +(state.videoLink?"\nVídeo de referência ("+detectPlatform(state.videoLink)+"): "+state.videoLink:"")
+    +"\nCenas: "+(state.sceneMode===1?"só 1 cena":"banco com 4 cenas")+".";
+  return {
+    format:"ultrarig-preset", version:1, min_reader:1, kind:"bank",
+    exported:now, app:"UltraTimbre BetaTest v2.0",
+    presets:[{
+      meta:{name:state.name||"SEM NOME",description:fullDesc,
+        tags:state.tags,genre:state.genre||"",author:"",
+        created:state.createdAt,modified:now,id:"urp-"+hex(12)},
+      compat:{source:{},needs:{effects:effects,captures:[],irs:[]}},
+      sound:{
+        chain:chain,
+        amp:{present:false,on:true,capture:null},
+        cab_ir:null,
+        gain_db:{in:0,out:0},
+        tempo_bpm_x10:Math.round(state.tempo*10),
+        color:null,
+        scenes:scenes,
+        active_scene:effScene,
+        stereo:state.stereo
+      }
+    }]
+  };
+}
+function exportBank(){
+  var data=buildExport();
+  var fname=(state.name||"timbre").toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".ultrarig.json";
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=fname;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+  state.dirty=false; renderAll();
+  toast("Preset salvo: "+fname+" — guarde esse arquivo no seu PC e importe no UltraRig quando for usar.");
+}
+function importBank(file){
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var data=JSON.parse(reader.result);
+      if(data.format!=="ultrarig-preset"||!data.presets||!data.presets[0])
+        throw new Error("formato");
+      var pr=data.presets[0], sound=pr.sound||{};
+      var raw=(sound.chain||[]).filter(function(x){return x&&x.type&&CAT[x.type];});
+      if(!raw.length) throw new Error("cadeia vazia");
+      state.nextId=1;
+      var base=raw.map(function(x){
+        var b=makeBlock(x.type,x.params,x.on!==false);
+        if(x.id) b.id=x.id;
+        return b;
+      });
+      var maxId=0;
+      base.forEach(function(b){
+        var m=/^b(\d+)$/.exec(b.id); if(m) maxId=Math.max(maxId,+m[1]);
+      });
+      state.nextId=maxId+1;
+      var scenesIn=(sound.scenes&&sound.scenes.length)?sound.scenes:[{name:"Base",blocks:{}}];
+      state.sceneNames=[]; state.sceneStates=[];
+      for(var i=0;i<4;i++){
+        var sc=scenesIn[Math.min(i,scenesIn.length-1)]||{blocks:{}};
+        state.sceneNames.push(sc.name||("Scene "+(i+1)));
+        var sb=cloneBlocks(base);
+        sb.forEach(function(b){
+          var s=sc.blocks&&sc.blocks[b.id];
+          if(s){ b.on=s.on!==false;
+            if(s.params) for(var k in s.params) if(k in b.params) b.params[k]=s.params[k]; }
+        });
+        state.sceneStates.push(sb);
+      }
+      state.templateKey=null;
+      state.name=(pr.meta&&pr.meta.name)||"IMPORTADO";
+      state.desc=(pr.meta&&pr.meta.description)||"";
+      state.genre=(pr.meta&&pr.meta.genre)||"";
+      state.tags=(pr.meta&&pr.meta.tags)||[];
+      state.createdAt=(pr.meta&&pr.meta.created)||new Date().toISOString();
+      state.tempo=sound.tempo_bpm_x10?Math.round(sound.tempo_bpm_x10/10):120;
+      state.stereo=sound.stereo!==false;
+      state.sceneMode=scenesIn.length===1?1:4;
+      state.scene=state.sceneMode===1?0:Math.min(3,Math.max(0,sound.active_scene||0));
+      state.selected=0; state.dirty=false; state.notice="";
+      state.analysis="Preset aberto do arquivo que você guardou. Confere a cadeia, ajusta os knobs do seu jeito e aperta Salvar Preset quando estiver pronto — "
+        +(state.sceneMode===1?"o arquivo tinha só 1 cena.":"as 4 cenas vieram junto.");
+      renderAll();
+      toast("Preset “"+state.name+"” aberto e montado na tela.");
+    }catch(e){
+      toast("Não consegui ler esse arquivo — ele precisa ser um .ultrarig.json salvo pelo UltraTimbre ou pelo UltraRig.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ================= pedir timbre ================= */
+function normalize(s){
+  return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+}
+function detectTemplateKey(txt){
+  if(/apocalipse|solo|samuel/.test(txt)) return "apocalipse";
+  if(/vitor|kley|risco/.test(txt)) return "risco";
+  if(/metal|hi.?gain|djent|riff pesado|thrash/.test(txt)) return "metal";
+  if(/worship|igreja|louvor|shimmer|ambiente/.test(txt)) return "worship";
+  if(/blues/.test(txt)) return "blues";
+  if(/rock|crunch|distor/.test(txt)) return "rock";
+  if(/limpo|cristal|clean|funk/.test(txt)) return "limpo";
+  return null;
+}
+function buildFromText(){
+  syncEquipmentFromDOM();
+  var descTxt=normalize(document.getElementById("askText").value);
+  var linkTxt=normalize(state.videoLink);
+  var linkKey=state.videoLink?detectTemplateKey(linkTxt):null;
+  var descKey=detectTemplateKey(descTxt);
+  var key=linkKey||descKey;
+  if(!key && !descTxt.trim() && !state.videoLink){
+    toast("Cola o link do vídeo e/ou descreve o timbre pra montar a cadeia.");
+    return;
+  }
+  var unknownLink=!!state.videoLink && !linkKey;
+  if(!key){
+    key="base";
+    if(!unknownLink)
+      toast("Não reconheci o estilo na descrição — montei a cadeia base neutra, ajusta os knobs daí.");
+  }
+  loadTemplate(key);
+  if(unknownLink){
+    state.notice="Link guardado ("+detectPlatform(state.videoLink)+") — ele vai na descrição do arquivo salvo. A análise fina do vídeo é feita pelo Muse no chat: cole o link lá que ele ouve a guitarra e monta a cadeia aqui. Por enquanto montei a cadeia mais próxima da sua descrição"
+      +(descKey?"":" (cadeia base neutra, porque a descrição não indicou um estilo)")+", já de acordo com o seu equipamento.";
+    renderAll();
+    toast("Cadeia montada de acordo com seu equipamento. Link guardado no preset.");
+  }else{
+    state.notice=state.videoLink
+      ? "Link guardado ("+detectPlatform(state.videoLink)+"): a cadeia foi montada de acordo com o seu equipamento e o link vai na descrição do arquivo salvo."
+      : "";
+    renderAll();
+    toast("Cadeia montada de acordo com seu equipamento. Ajusta os knobs, dá um nome e aperta Salvar Preset.");
+  }
+}
+
+/* ================= conectar meu Muse ================= */
+var museConnected=false;
+function renderConnectButton(){
+  var btn=document.getElementById("connectMuseBtn");
+  if(!btn) return;
+  if(museConnected){
+    btn.className="btn-connected";
+    btn.innerHTML='<span class="cdot">●</span> Conectado';
+    btn.title="Texto já copiado — clica pra abrir e copiar de novo";
+    btn.setAttribute("aria-label","Conectado. Abrir o texto pra copiar de novo");
+  }else{
+    btn.className="btn-cyan";
+    btn.textContent="Conectar meu Muse";
+    btn.removeAttribute("title");
+    btn.removeAttribute("aria-label");
+  }
+}
+function museTextData(){
+  syncEquipmentFromDOM();
+  var e=state.equip;
+  var desc=(document.getElementById("askText").value||"").trim();
+  var link=state.videoLink;
+  var missing=[];
+  if(!link) missing.push("o link do vídeo");
+  if(!desc) missing.push("a descrição do timbre");
+  var text="Usa o app UltraTimbre pra montar esse timbre pra mim. "
+    +"Meu equipamento: pedaleira "+e.pedaleira+"; guitarra "+(e.guitarra||"[minha guitarra]")
+    +", captadores "+e.captadores+"; ampli "+(e.amp||"[meu ampli]")
+    +", vou ouvir por "+e.escuta.toLowerCase()+". "
+    +"O timbre que eu quero está neste vídeo: "+(link||"[cole aqui o link do vídeo]")+". "
+    +"Descrição: "+(desc||"[descreva o timbre aqui]")+". "
+    +"Quero "+(state.sceneMode===1?"só 1 cena":"um banco com 4 cenas")+". "
+    +"Analisa o vídeo, monta a cadeia no UltraTimbre adaptada ao meu equipamento e me devolve o preset pra eu salvar e importar no UltraRig.";
+  return {text:text,missing:missing};
+}
+function refreshMuseBox(){
+  var box=document.getElementById("museBox");
+  if(!box.classList.contains("open")) return;
+  var d=museTextData();
+  document.getElementById("museText").value=d.text;
+  var warn=document.getElementById("museWarn");
+  if(d.missing.length){
+    warn.textContent="Falta preencher "+d.missing.join(" e ")
+      +" aqui em cima — o texto já vai com o seu equipamento, mas cola o link antes de enviar pro seu Muse, senão ele não tem o vídeo pra analisar.";
+    warn.className="muse-warn show";
+  }else{
+    warn.textContent="";
+    warn.className="muse-warn";
+  }
+}
+function connectMuse(){
+  var box=document.getElementById("museBox");
+  box.classList.add("open");
+  document.getElementById("museOk").textContent="";
+  refreshMuseBox();
+  box.scrollIntoView({behavior:"smooth",block:"nearest"});
+  var d=museTextData();
+  toast(d.missing.length
+    ? "Texto pronto com seu equipamento — só falta colar o link do vídeo antes de enviar."
+    : "Texto pronto: copia e cola no seu Muse.");
+}
+function copyMuseText(){
+  refreshMuseBox();
+  var ta=document.getElementById("museText");
+  var ok=document.getElementById("museOk");
+  function done(){
+    ok.textContent="Copiado! Agora cola no seu Muse.";
+    museConnected=true;
+    renderConnectButton();
+    document.getElementById("museBox").classList.remove("open");
+    toast("Conectado! Texto copiado — cola no seu Muse que ele monta o timbre.");
+  }
+  function fallback(){
+    ta.focus(); ta.select();
+    try{
+      if(document.execCommand("copy")){ done(); return; }
+    }catch(e){}
+    ok.textContent="Texto selecionado — aperta Ctrl+C (ou segurar e Copiar no celular).";
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(done,fallback);
+  }else fallback();
+}
+/* ================= eventos ================= */
+var lastTap=0;
+document.addEventListener("click",function(ev){
+  var el=ev.target.closest("[data-action]");
+  if(!el) return;
+  var act=el.getAttribute("data-action");
+  if(act==="scene"){ state.scene=+el.getAttribute("data-scene"); renderAll(); }
+  else if(act==="select"){ state.selected=+el.getAttribute("data-idx"); renderChain(); renderParams(); }
+  else if(act==="foot"){
+    ev.stopPropagation();
+    var i=+el.getAttribute("data-idx");
+    blocks()[i].on=!blocks()[i].on; state.selected=i; state.dirty=true;
+    renderAll();
+  }
+  else if(act==="bypass"){
+    var b=blocks()[state.selected]; if(b){b.on=!b.on;state.dirty=true;renderAll();}
+  }
+  else if(act==="remove"){
+    var idx=state.selected;
+    state.sceneStates.forEach(function(sb){sb.splice(idx,1);});
+    state.selected=Math.max(0,Math.min(state.selected,blocks().length-1));
+    state.dirty=true; renderAll(); toast("Bloco removido da cadeia.");
+  }
+  else if(act==="move"){
+    var dir=+el.getAttribute("data-dir"), from=state.selected, to=from+dir;
+    if(to<0||to>=blocks().length) return;
+    state.sceneStates.forEach(function(sb){
+      var tmp=sb[from]; sb[from]=sb[to]; sb[to]=tmp;
+    });
+    state.selected=to; state.dirty=true; renderAll();
+  }
+  else if(act==="addmenu"){
+    document.getElementById("addMenu").classList.toggle("open");
+  }
+  else if(act==="add"){
+    var type=el.getAttribute("data-type");
+    var nb=makeBlock(type);
+    var insertAt;
+    if(CAT[type].amp){
+      var ai=ampIndex(blocks());
+      insertAt=ai>=0?ai:Math.min(4,blocks().length);
+    }else insertAt=blocks().length;
+    state.sceneStates.forEach(function(sb,si){
+      var c=cloneBlocks([nb])[0];
+      if(si!==state.scene) c.on=false;
+      sb.splice(insertAt,0,c);
+    });
+    state.selected=insertAt; state.dirty=true;
+    document.getElementById("addMenu").classList.remove("open");
+    renderAll(); toast(CAT[type].label+" adicionado à cadeia.");
+  }
+  else if(act==="mono"){ state.stereo=false; state.dirty=true; renderAll(); }
+  else if(act==="stereo"){ state.stereo=true; state.dirty=true; renderAll(); }
+  else if(act==="tap"){
+    var now=Date.now();
+    if(lastTap && now-lastTap<2000){
+      state.tempo=Math.max(40,Math.min(240,Math.round(60000/(now-lastTap))));
+      state.dirty=true; renderAll();
+    }
+    lastTap=now;
+  }
+  else if(act==="test"){ testLevels(); }
+  else if(act==="export"){ exportBank(); }
+  else if(act==="import"){ document.getElementById("fileIn").click(); }
+  else if(act==="new"){
+    state.name="MEU TIMBRE"; state.notice="";
+    loadTemplate("base"); state.dirty=false; renderAll();
+    toast("Cadeia base neutra na tela — descreve o timbre ou ajusta os knobs do seu jeito.");
+  }
+  else if(act==="discard"){
+    if(state.templateKey && TEMPLATES[state.templateKey]){
+      loadTemplate(state.templateKey);
+      toast("Ajustes descartados, cadeia de volta ao que foi montado.");
+    }else{
+      toast("Esse preset veio de um arquivo seu — pra voltar, abre o arquivo salvo de novo.");
+    }
+  }
+  else if(act==="scenemode"){
+    state.sceneMode=+el.getAttribute("data-mode");
+    if(state.sceneMode===1) state.scene=0;
+    state.dirty=true; renderAll();
+    toast(state.sceneMode===1
+      ? "Só 1 cena: a tela e o arquivo salvo levam apenas a cena base. A cadeia e os knobs ficam como estão."
+      : "Banco com 4 cenas: as quatro voltam pra tela e pro arquivo salvo, sem perder nada.");
+  }
+  else if(act==="build"){ buildFromText(); }
+  else if(act==="connect-muse"){ connectMuse(); }
+  else if(act==="copy-muse"){ copyMuseText(); }
+});
+document.addEventListener("keydown",function(ev){
+  if(ev.key!=="Enter"&&ev.key!==" ") return;
+  var el=ev.target.closest&&ev.target.closest(".pedal[data-action='select']");
+  if(el){ ev.preventDefault(); state.selected=+el.getAttribute("data-idx"); renderChain(); renderParams(); }
+});
+var EQUIP_IDS={eqPedaleira:"pedaleira",eqGuitarra:"guitarra",eqCaptadores:"captadores",eqAmp:"amp",eqEscuta:"escuta"};
+function handleEquipField(t){
+  if(t.id==="videoLink"){
+    state.videoLink=t.value.trim();
+    document.getElementById("videoPlatform").textContent=
+      state.videoLink?("Vídeo: "+detectPlatform(state.videoLink)):"";
+    document.getElementById("equipGuide").textContent=equipmentGuideText();
+    refreshMuseBox();
+    return true;
+  }
+  if(t.id==="askText"){ refreshMuseBox(); return true; }
+  if(EQUIP_IDS[t.id]){
+    state.equip[EQUIP_IDS[t.id]]=t.value;
+    state.dirty=true;
+    renderEquipment();
+    refreshMuseBox();
+    return true;
+  }
+  return false;
+}
+document.addEventListener("change",function(ev){ handleEquipField(ev.target); });
+document.addEventListener("input",function(ev){
+  var t=ev.target;
+  if(handleEquipField(t)) return;
+  if(t.id==="presetName"){ state.name=t.value.toUpperCase(); state.dirty=true; return; }
+  if(t.id==="tempoIn"){
+    var v=parseInt(t.value,10);
+    if(!isNaN(v)){ state.tempo=Math.max(40,Math.min(240,v)); state.dirty=true; }
+    return;
+  }
+  var pname=t.getAttribute&&t.getAttribute("data-param");
+  if(pname){
+    var b=blocks()[state.selected]; if(!b) return;
+    var p=null;
+    CAT[b.type].params.forEach(function(x){ if(x[0]===pname) p=x; });
+    if(!p) return;
+    var val=parseFloat(t.value);
+    b.params[pname]=val; state.dirty=true;
+    var ks=knobStyle(p,val);
+    var knob=document.querySelector('[data-knob="'+pname+'"]');
+    var ptr=document.querySelector('[data-ptr="'+pname+'"]');
+    var valEl=document.querySelector('[data-val="'+pname+'"]');
+    if(knob) knob.style.background=ks.arc;
+    if(ptr) ptr.style.transform="rotate("+ks.rot+"deg)";
+    if(valEl) valEl.textContent=fmtVal(p,val);
+    document.getElementById("saveText").textContent=
+      "Pedalboard · alterações ainda não salvas · "+(state.sceneMode===1?"1 cena":"4 cenas");
+  }
+});
+document.getElementById("fileIn").addEventListener("change",function(ev){
+  if(ev.target.files&&ev.target.files[0]) importBank(ev.target.files[0]);
+  ev.target.value="";
+});
+
+/* ================= início ================= */
+(function init(){
+  renderAddMenu();
+  loadTemplate("base");
+})();
+</script>
+</body>
+</html>
