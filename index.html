@@ -104,6 +104,7 @@
   .muse-box textarea{width:100%;min-height:132px;resize:vertical;padding:11px 12px;font-size:14.5px;line-height:1.55;background:#05201c}
   .muse-box .muse-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
   .muse-box .muse-ok{font-size:13.5px;color:var(--cyan)}
+  .muse-box .muse-actions a{text-decoration:none;display:inline-flex;align-items:center}
   .btn-connected{background:transparent;color:var(--cyan);border:1px solid var(--border2);
     border-radius:999px;min-height:34px;padding:5px 14px;font-size:13px;font-weight:600}
   .btn-connected:hover{border-color:var(--cyan)}
@@ -113,6 +114,20 @@
   .side-actions button{min-height:44px;font-size:14.5px}
   .save-sub{color:var(--muted);font-size:12.5px;margin-top:2px}
   .ask-hint{margin-top:10px}
+
+  /* ---------- bancos do vídeo ---------- */
+  .banks{border-color:var(--border2)}
+  .banks h3{color:var(--amber)}
+  .banks-sub{margin:-2px 0 12px;font-size:13.5px;line-height:1.55;color:var(--muted)}
+  .banks-sub b{color:var(--text)}
+  .banks-sub a{color:var(--cyan)}
+  .banks-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .bank-btn{padding:12px 8px;text-align:center;border-radius:5px}
+  .bank-btn .b1{display:block;font-size:17px;font-weight:800;letter-spacing:1px}
+  .bank-btn .b2{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.35}
+  .bank-btn.on{border-color:var(--amber);background:#3a2f14}
+  .bank-btn.on .b1{color:var(--amber)}
+  @media (max-width:900px){.banks-grid{grid-template-columns:repeat(2,1fr)}}
 
   /* ---------- preset head + scenes ---------- */
   .preset-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
@@ -270,7 +285,7 @@
       <h3>COMO USAR</h3>
       <p>1. Preenche <b>Seu equipamento</b> com a sua pedaleira, guitarra e ampli.<br>
       2. Cola o <b>link do vídeo</b> do timbre e descreve o som.<br>
-      3. Aperta <b>Conectar meu Muse</b>, copia o texto pronto e cola no seu Muse — ele analisa o vídeo e monta o timbre pra você. Ou aperta <b>Montar cadeia</b> pra montar aqui mesmo pela descrição.<br>
+      3. Aperta <b>Conectar meu Muse</b>: ele copia o texto pronto e já abre o Muse — é só colar com <b>Ctrl+V</b>, que ele analisa o vídeo e monta o timbre pra você. Ou aperta <b>Montar cadeia</b> pra montar aqui mesmo pela descrição.<br>
       4. Escolhe <b>1 cena ou o banco de 4</b>, ajusta os knobs e dá o nome que quiser.<br>
       5. Aperta <b>Salvar Preset</b> e guarda o arquivo no seu PC.</p>
       <p class="sub">O arquivo .ultrarig.json salvo entra no editor do UltraRig pelo Import — lá você confirma o slot de destino.</p>
@@ -336,18 +351,31 @@
         <button class="btn-cyan" data-action="connect-muse" id="connectMuseBtn">Conectar meu Muse</button>
         <button class="btn-amber btn-save" data-action="build">Montar cadeia</button>
       </div>
-      <p class="hint ask-hint"><b>Conectar meu Muse</b> monta um texto pronto com o seu equipamento, o link do vídeo e a descrição — é só copiar e colar no seu Muse, que ele analisa o vídeo e monta o timbre pra você. <b>Montar cadeia</b> monta aqui mesmo, a partir da descrição e do seu equipamento.</p>
+      <p class="hint ask-hint"><b>Conectar meu Muse</b> copia o texto pronto com o seu equipamento, o link do vídeo e a descrição e já abre o Muse numa aba nova (se você não estiver logado, cai na tela de login) — é só colar com <b>Ctrl+V</b>, que ele analisa o vídeo e monta o timbre pra você. <b>Montar cadeia</b> monta aqui mesmo, a partir da descrição e do seu equipamento.</p>
       <div class="muse-box" id="museBox">
-        <h4>Seu Muse conectado</h4>
-        <p class="muse-instr">Cole esse texto no seu Muse — ele analisa o vídeo e monta o timbre pra você.</p>
+        <h4>Texto pronto pro seu Muse</h4>
+        <p class="muse-instr">Se a cópia automática não rolou, copia aqui e cola no Muse com Ctrl+V — ele analisa o vídeo e monta o timbre pra você.</p>
         <p class="muse-warn" id="museWarn" role="status"></p>
         <textarea id="museText" readonly aria-label="Texto pronto para colar no seu Muse"></textarea>
         <div class="muse-actions">
           <button class="btn-cyan" data-action="copy-muse" style="font-size:15px;min-height:44px;padding:10px 22px">Copiar texto</button>
+          <a class="btn-cyan" href="https://muse.ai" target="_blank" rel="noopener" style="font-size:15px;min-height:44px;padding:10px 22px">Abrir o Muse</a>
           <span class="muse-ok" id="museOk" aria-live="polite"></span>
         </div>
       </div>
       <p class="build-notice" id="buildNotice" role="status"></p>
+    </section>
+
+    <section class="panel banks">
+      <h3>BANCOS DO VÍDEO</h3>
+      <p class="banks-sub">Os 4 bancos do <b>Pack Eubank Rig</b> (Felipe Eubank), recriados pelo ouvido e adaptados pra sua guitarra — <a href="https://www.youtube.com/watch?v=f91U2mVMAk4" target="_blank" rel="noopener">ver o vídeo</a>. As capturas originais de Deluxe Reverb dele <b>não vêm aqui</b>: o som usa o amp limpo estilo Fender do UltraRig + Cab IR. Clica num banco, confere a cadeia e as 4 cenas, e aperta <b>Salvar Preset</b> pra baixar o arquivo daquele banco.</p>
+      <div class="banks-grid">
+        <button class="bank-btn" data-action="bank" data-bank="eubank_clean"><span class="b1 cond">1A · CLEAN</span><span class="b2">limpo cristalino + compressor</span></button>
+        <button class="bank-btn" data-action="bank" data-bank="eubank_base"><span class="b1 cond">1B · BASE</span><span class="b2">gordurinha de drive, responde à palheta</span></button>
+        <button class="bank-btn" data-action="bank" data-bank="eubank_crunch"><span class="b1 cond">1C · CRUNCH</span><span class="b2">crunch cheio pra música inteira</span></button>
+        <button class="bank-btn" data-action="bank" data-bank="eubank_high"><span class="b1 cond">1D · HIGH GAIN</span><span class="b2">duas somas de drive + gate, pra solo</span></button>
+      </div>
+      <p class="hint">Nos 4 bancos as cenas seguem o vídeo: <b>1 Seco</b> (só o amp) · <b>2 Delay+Reverb</b> · <b>3 POG</b> (oitava acima; no 1D é o Whammy) · <b>4 Chorus</b>.</p>
     </section>
 
     <div class="preset-head">
@@ -482,7 +510,22 @@ var CAT = {
     ["tamano_pct","Size",0,100,55,"%"],["decay_pct","Decay",0,100,70,"%"],
     ["amort_pct","Damping",0,100,45,"%"],["intervalo","Interval",0,4,0,""],
     ["mezcla_pct","Mix",0,100,34,"%"],["nivel_db","Level",-24,12,0,"dB"],
-    ["shimmer_pct","Shimmer",0,100,22,"%"]]}
+    ["shimmer_pct","Shimmer",0,100,22,"%"]]},
+  pitchpro:{label:"PITCH PRO",color:"#e6c85a",cpu:6200,fam:"PITCH",params:[
+    ["semitonos","Interval",-24,24,12,"st"],["mezcla_pct","Mix",0,100,40,"%"],
+    ["nivel_db","Level",-24,12,0,"dB"]]},
+  whammy:{label:"WHAMMY",color:"#e65a7a",cpu:5800,fam:"PITCH",params:[
+    ["semitonos","Range",-24,24,12,"st"],["posicion_pct","Position",0,100,0,"%"],
+    ["mezcla_pct","Mix",0,100,100,"%"],["nivel_db","Level",-24,12,0,"dB"]]},
+  vintage:{label:"VINTAGE",color:"#b8873f",cpu:2900,fam:"DELAY",params:[
+    ["tiempo_ms","Time",10,2000,500,"ms",5],["realim_pct","Feedback",0,95,28,"%"],
+    ["mezcla_pct","Mix",0,100,18,"%"],["amort_pct","Damping",0,90,55,"%"],
+    ["sync","Sync",0,9,0,""],["lowcut_hz","Low cut",0,800,0,"Hz",10]]},
+  hall:{label:"HALL",color:"#7a8fd4",cpu:9200,fam:"REVERB",params:[
+    ["tamano_pct","Size",0,100,58,"%"],["decay_pct","Decay",0,100,60,"%"],
+    ["amort_pct","Damping",0,100,35,"%"],["predelay_ms","Predelay",0,100,20,"ms"],
+    ["mezcla_pct","Mix",0,100,20,"%"],["nivel_db","Level",-24,12,0,"dB"],
+    ["mod_pct","Modulation",0,100,25,"%"]]}
 };
 
 /* ================= receitas internas de montagem (sem biblioteca na tela) ================= */
@@ -665,6 +708,92 @@ var TEMPLATES = {
       S("Solo",[],["boost","klon"]),
       S("Seco",["chorus","delay","boost","klon"])
     ]
+  },
+  eubank_clean:{ name:"1A CLEAN", tempo:126, genre:"Worship",
+    tags:["eubank","clean","deluxe","worship"],
+    desc:"Banco 1A CLEAN do Pack Eubank Rig (Felipe Eubank), recriado pelo ouvido a partir do vídeo https://www.youtube.com/watch?v=f91U2mVMAk4 — SEM as capturas originais de Deluxe Reverb dele: usa o amp limpo estilo Fender do UltraRig + Cab IR. Compressor leve na frente, POG e chorus pré-amp, dois delays (375 ms + Vintage 500 ms) e Cloud. Adaptado pra Tagima T635 HSS: posições 2/4 ou single do braço, volume 8, tone 8. Cenas: 1 Seco, 2 Delay+Reverb, 3 POG, 4 Chorus.",
+    analysis:"Banco 1A CLEAN do vídeo do Felipe Eubank, recriado pelo ouvido: no vídeo é uma captura full rig de Fender Deluxe Reverb dele — essa captura não vem aqui, então o som usa o amp limpo estilo Fender do UltraRig com Cab IR, compressor leve na frente pra segurar a palhetada e brilho de Deluxe sem sujeira. Na sua Tagima T635, usa as posições 2/4 ou o single do braço, volume 8 e tone 8. As cenas seguem o vídeo: 1 só o amp seco, 2 entram os dois delays (375 ms + Vintage 500 ms) e o Cloud, 3 soma o Pitch Pro uma oitava acima (o POG), 4 troca o POG pelo chorus. Testa no fone primeiro; se for pelo WarmMusic, prefere o Return e reverb do ampli no zero.",
+    blocks:[
+      B("comp",{umbral_db:-26,ratio_x10:30,ataque_ms:10,release_ms:160,nivel_db:4,mezcla_pct:70}),
+      B("pitchpro",{semitonos:12,mezcla_pct:40,nivel_db:-2},false),
+      B("chorus",{vel_chz:45,prof_pct:22,mezcla_pct:18,sync:0,lowcut_hz:200},false),
+      B("amp_clean",{ganancia_pct:28,graves_pct:52,medios_pct:48,agudos_pct:60,presencia_pct:52,nivel_db:-4,os_n:1}),
+      B("ir",{mezcla_pct:100,nivel_db:0,ir_slot:0,largo_ms:21,lowcut_hz:85,highcut_hz:7500}),
+      B("delay",{tiempo_ms:375,realim_pct:32,mezcla_pct:20,amort_pct:40,sync:0,lowcut_hz:150},false),
+      B("vintage",{tiempo_ms:500,realim_pct:28,mezcla_pct:18,amort_pct:55,sync:0,lowcut_hz:180},false),
+      B("cloud",{tamano_pct:62,decay_pct:68,amort_pct:42,mod_pct:38,mezcla_pct:24,nivel_db:0,freeze:0},false)
+    ],
+    scenes:[
+      S("Seco",["pitchpro","chorus","delay","vintage","cloud"]),
+      S("Delay+Reverb",["pitchpro","chorus"],["delay","vintage","cloud"]),
+      S("POG",["chorus"],["pitchpro","delay","vintage","cloud"]),
+      S("Chorus",["pitchpro"],["chorus","delay","vintage","cloud"])
+    ]
+  },
+  eubank_base:{ name:"1B BASE", tempo:126, genre:"Worship",
+    tags:["eubank","base","edge","deluxe","worship"],
+    desc:"Banco 1B BASE do Pack Eubank Rig (Felipe Eubank), recriado pelo ouvido a partir do vídeo https://www.youtube.com/watch?v=f91U2mVMAk4 — SEM as capturas originais de Deluxe Reverb dele: usa o amp limpo estilo Fender do UltraRig + Cab IR, com Klon empurrando de leve (edge of breakup). POG e chorus pré-amp, dois delays (375 ms + Vintage 500 ms) e Cloud. Adaptado pra Tagima T635 HSS: posições 2/4 ou single do braço, volume 9 (limpa baixando o volume da guitarra), tone 8. Cenas: 1 Seco, 2 Delay+Reverb, 3 POG, 4 Chorus.",
+    analysis:"Banco 1B BASE do vídeo: o mesmo Deluxe do clean, mas com uma gordurinha de drive — edge of breakup, que limpa quando você alivia a palheta e suja quando ataca. Aqui quem empurra é o Klon de leve na frente do amp limpo estilo Fender + Cab IR (a captura original dele não vem no arquivo). Na sua Tagima, posições 2/4 ou single do braço, volume 9 e tone 8: controla a sujeira no volume da guitarra. Cenas iguais às do vídeo: 1 seco, 2 delays + Cloud, 3 soma o POG, 4 troca pelo chorus. Se o humbucker da ponte embolar nesse banco, baixa o Gain do Klon uns 5 pontos.",
+    blocks:[
+      B("pitchpro",{semitonos:12,mezcla_pct:40,nivel_db:-2},false),
+      B("chorus",{vel_chz:45,prof_pct:22,mezcla_pct:18,sync:0,lowcut_hz:200},false),
+      B("klon",{ganancia_pct:30,agudos_pct:55,nivel_db:-6,mezcla_pct:60,os_n:1}),
+      B("amp_clean",{ganancia_pct:40,graves_pct:52,medios_pct:52,agudos_pct:56,presencia_pct:48,nivel_db:-4,os_n:1}),
+      B("ir",{mezcla_pct:100,nivel_db:0,ir_slot:0,largo_ms:21,lowcut_hz:85,highcut_hz:7000}),
+      B("delay",{tiempo_ms:375,realim_pct:32,mezcla_pct:20,amort_pct:40,sync:0,lowcut_hz:150},false),
+      B("vintage",{tiempo_ms:500,realim_pct:28,mezcla_pct:18,amort_pct:55,sync:0,lowcut_hz:180},false),
+      B("cloud",{tamano_pct:62,decay_pct:68,amort_pct:42,mod_pct:38,mezcla_pct:24,nivel_db:0,freeze:0},false)
+    ],
+    scenes:[
+      S("Seco",["pitchpro","chorus","delay","vintage","cloud"]),
+      S("Delay+Reverb",["pitchpro","chorus"],["delay","vintage","cloud"]),
+      S("POG",["chorus"],["pitchpro","delay","vintage","cloud"]),
+      S("Chorus",["pitchpro"],["chorus","delay","vintage","cloud"])
+    ]
+  },
+  eubank_crunch:{ name:"1C CRUNCH", tempo:126, genre:"Worship",
+    tags:["eubank","crunch","deluxe","worship"],
+    desc:"Banco 1C CRUNCH do Pack Eubank Rig (Felipe Eubank), recriado pelo ouvido a partir do vídeo https://www.youtube.com/watch?v=f91U2mVMAk4 — SEM as capturas originais de Deluxe Reverb dele: usa o amp limpo estilo Fender do UltraRig + Cab IR, com overdrive na frente (crunch cheio). POG e chorus pré-amp, dois delays (375 ms + Vintage 500 ms) e Hall. Adaptado pra Tagima T635 HSS: ganho e agudos segurados pro humbucker da ponte não embolar; ponte volume 10 tone 8, ou posição 2 pra base mais aberta. Cenas: 1 Seco, 2 Delay+Reverb, 3 POG, 4 Chorus.",
+    analysis:"Banco 1C CRUNCH do vídeo: amp + drive, crunch cheio pra tocar a música inteira (ele cita “Meia Noite” nesse estágio). Recriação pelo ouvido, sem a captura de Deluxe dele: overdrive empurrando o amp limpo estilo Fender + Cab IR, com mais médios pra cortar na banda e Hall no lugar do Cloud. Na sua Tagima, o ganho e os agudos já estão segurados pro humbucker da ponte não embolar — ponte com volume 10 e tone 8, ou posição 2 quando quiser a base mais aberta. Cenas do vídeo: 1 seco, 2 delays + Hall, 3 soma o POG, 4 troca pelo chorus. Se faltar sujeira no single, sobe o Drive do overdrive; se embolar no humbucker, desce ele primeiro.",
+    blocks:[
+      B("pitchpro",{semitonos:12,mezcla_pct:38,nivel_db:-2},false),
+      B("chorus",{vel_chz:45,prof_pct:20,mezcla_pct:16,sync:0,lowcut_hz:220},false),
+      B("overdrive",{drive_db:20,tono_hz:3800,nivel_db:-8,os_n:1,limpio_pct:10}),
+      B("amp_clean",{ganancia_pct:48,graves_pct:50,medios_pct:56,agudos_pct:54,presencia_pct:46,nivel_db:-4,os_n:1}),
+      B("ir",{mezcla_pct:100,nivel_db:0,ir_slot:0,largo_ms:21,lowcut_hz:90,highcut_hz:6600}),
+      B("delay",{tiempo_ms:375,realim_pct:30,mezcla_pct:18,amort_pct:45,sync:0,lowcut_hz:160},false),
+      B("vintage",{tiempo_ms:500,realim_pct:26,mezcla_pct:16,amort_pct:58,sync:0,lowcut_hz:190},false),
+      B("hall",{tamano_pct:58,decay_pct:60,amort_pct:38,predelay_ms:20,mezcla_pct:20,nivel_db:0,mod_pct:25},false)
+    ],
+    scenes:[
+      S("Seco",["pitchpro","chorus","delay","vintage","hall"]),
+      S("Delay+Reverb",["pitchpro","chorus"],["delay","vintage","hall"]),
+      S("POG",["chorus"],["pitchpro","delay","vintage","hall"]),
+      S("Chorus",["pitchpro"],["chorus","delay","vintage","hall"])
+    ]
+  },
+  eubank_high:{ name:"1D HIGH GAIN", tempo:126, genre:"Worship",
+    tags:["eubank","high gain","solo","deluxe","worship"],
+    desc:"Banco 1D HIGH GAIN do Pack Eubank Rig (Felipe Eubank), recriado pelo ouvido a partir do vídeo https://www.youtube.com/watch?v=f91U2mVMAk4 — SEM as capturas originais de Deluxe Reverb dele: usa o amp limpo estilo Fender do UltraRig + Cab IR, com duas somas de drive (TS9 + overdrive) e noise gate ligado (sem gate berra, como ele avisa no vídeo). Whammy e chorus pré-amp, Vintage 500 ms + Delay 375 ms e Hall, volume um pouco maior que os outros bancos. Adaptado pra Tagima T635 HSS: humbucker da ponte, volume 10, tone 8, ganho segurado pra não embolar. Cenas: 1 Seco, 2 Delay+Reverb, 3 Whammy, 4 Chorus.",
+    analysis:"Banco 1D HIGH GAIN do vídeo: duas somas de drive sobre o amp, pra solos e partes pesadas, com o volume um pouco maior que os outros bancos — e noise gate ligado, porque sem ele berra (aviso dele no vídeo). Recriação pelo ouvido, sem a captura de Deluxe: TS9 + overdrive empurrando o amp limpo estilo Fender + Cab IR, Whammy e chorus pré-amp, Vintage + Delay e Hall. Na sua Tagima é o humbucker da ponte, volume 10 e tone 8; o ganho já está segurado pra ele não embolar — se ainda fechar, desce o Drive do overdrive antes de mexer no amp. Cenas do vídeo: 1 seco (gate e drives ligados), 2 delays + Hall, 3 soma o Whammy uma oitava acima, 4 troca pelo chorus. Se o gate cortar o sustain, sobe o Threshold dele (menos negativo) aos poucos.",
+    blocks:[
+      B("gate",{umbral_db:-46,release_ms:100}),
+      B("whammy",{semitonos:12,posicion_pct:100,mezcla_pct:40,nivel_db:-2},false),
+      B("chorus",{vel_chz:45,prof_pct:20,mezcla_pct:16,sync:0,lowcut_hz:220},false),
+      B("ts9",{drive_pct:45,tono_pct:58,nivel_db:-4,os_n:1,limpio_pct:0}),
+      B("overdrive",{drive_db:24,tono_hz:4200,nivel_db:-9,os_n:1,limpio_pct:0}),
+      B("amp_clean",{ganancia_pct:55,graves_pct:50,medios_pct:52,agudos_pct:52,presencia_pct:46,nivel_db:-3,os_n:1}),
+      B("ir",{mezcla_pct:100,nivel_db:0,ir_slot:0,largo_ms:21,lowcut_hz:95,highcut_hz:6400}),
+      B("vintage",{tiempo_ms:500,realim_pct:26,mezcla_pct:16,amort_pct:58,sync:0,lowcut_hz:190},false),
+      B("delay",{tiempo_ms:375,realim_pct:30,mezcla_pct:18,amort_pct:45,sync:0,lowcut_hz:160},false),
+      B("hall",{tamano_pct:58,decay_pct:62,amort_pct:38,predelay_ms:20,mezcla_pct:20,nivel_db:0,mod_pct:25},false)
+    ],
+    scenes:[
+      S("Seco",["whammy","chorus","vintage","delay","hall"]),
+      S("Delay+Reverb",["whammy","chorus"],["vintage","delay","hall"]),
+      S("Whammy",["chorus"],["whammy","vintage","delay","hall"]),
+      S("Chorus",["whammy"],["chorus","vintage","delay","hall"])
+    ]
   }
 };
 
@@ -674,7 +803,7 @@ var state = {
   tempo:100, stereo:true,
   scene:0, sceneNames:[], sceneStates:[], selected:0,
   analysis:"", createdAt:new Date().toISOString(), nextId:1, dirty:false,
-  sceneMode:4, notice:"",
+  sceneMode:4, notice:"", bankKey:null,
   equip:{pedaleira:"M-VAVE BlackBox + UltraRig",
          guitarra:"Tagima Handmade T635 1990", captadores:"HSS",
          amp:"WarmMusic 208GTV", escuta:"Fone/direto"},
@@ -709,6 +838,7 @@ function applyScene(base,scene){
 }
 function loadTemplate(key){
   var t=TEMPLATES[key]; if(!t) return;
+  state.bankKey=null;
   state.templateKey=key; state.name=state.name||t.name||"MEU TIMBRE"; state.desc=t.desc;
   state.genre=t.genre; state.tags=t.tags.slice(); state.tempo=t.tempo;
   state.analysis=t.analysis; state.createdAt=new Date().toISOString();
@@ -718,6 +848,24 @@ function loadTemplate(key){
   state.sceneStates=t.scenes.map(function(s){return applyScene(base,s);});
   state.scene=0; state.selected=0; state.dirty=false;
   renderAll();
+}
+var EUBANK_VIDEO="https://www.youtube.com/watch?v=f91U2mVMAk4";
+function loadBank(key){
+  var t=TEMPLATES[key]; if(!t) return;
+  state.name=t.name;
+  state.sceneMode=4;
+  state.videoLink=EUBANK_VIDEO;
+  loadTemplate(key);
+  state.bankKey=key;
+  state.notice="Banco "+t.name+" do vídeo montado na tela, com as 4 cenas. Recriação pelo ouvido, sem as capturas originais do Felipe Eubank — confere a cadeia e os knobs e aperta Salvar Preset pra baixar o arquivo desse banco.";
+  renderAll();
+  toast("Banco "+t.name+" na tela — Salvar Preset baixa o arquivo dele.");
+}
+function renderBanks(){
+  var btns=document.querySelectorAll("[data-action='bank']");
+  btns.forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-bank")===state.bankKey);
+  });
 }
 function blocks(){ return state.sceneStates[state.scene]; }
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -925,6 +1073,7 @@ function renderAll(){
     "Pedalboard · "+(state.dirty?"alterações ainda não salvas":"pronto pra salvar")
     +" · "+(state.sceneMode===1?"1 cena":"4 cenas");
   renderEquipment();
+  renderBanks();
   renderScenes(); renderChain(); renderParams();
 }
 
@@ -1062,7 +1211,7 @@ function importBank(file){
         });
         state.sceneStates.push(sb);
       }
-      state.templateKey=null;
+      state.templateKey=null; state.bankKey=null;
       state.name=(pr.meta&&pr.meta.name)||"IMPORTADO";
       state.desc=(pr.meta&&pr.meta.description)||"";
       state.genre=(pr.meta&&pr.meta.genre)||"";
@@ -1138,7 +1287,7 @@ function renderConnectButton(){
   if(museConnected){
     btn.className="btn-connected";
     btn.innerHTML='<span class="cdot">●</span> Conectado';
-    btn.title="Texto já copiado — clica pra abrir e copiar de novo";
+    btn.title="Conectado — clica pra ver o texto e copiar de novo";
     btn.setAttribute("aria-label","Conectado. Abrir o texto pra copiar de novo");
   }else{
     btn.className="btn-cyan";
@@ -1166,8 +1315,6 @@ function museTextData(){
   return {text:text,missing:missing};
 }
 function refreshMuseBox(){
-  var box=document.getElementById("museBox");
-  if(!box.classList.contains("open")) return;
   var d=museTextData();
   document.getElementById("museText").value=d.text;
   var warn=document.getElementById("museWarn");
@@ -1180,16 +1327,82 @@ function refreshMuseBox(){
     warn.className="muse-warn";
   }
 }
+function openMuseTab(){
+  var win=null;
+  try{ win=window.open("https://muse.ai","_blank"); }catch(e){}
+  if(win){ try{ win.opener=null; }catch(e){} return true; }
+  return false;
+}
+function copyTextSync(text){
+  var ta=document.createElement("textarea");
+  ta.value=text;
+  ta.setAttribute("readonly","");
+  ta.style.position="fixed";
+  ta.style.top="-9999px";
+  ta.style.opacity="0";
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  try{ ta.setSelectionRange(0,ta.value.length); }catch(e){}
+  var ok=false;
+  try{ ok=document.execCommand("copy"); }catch(e){}
+  ta.remove();
+  return ok;
+}
+function museCopied(d,opened){
+  museConnected=true;
+  renderConnectButton();
+  var box=document.getElementById("museBox");
+  if(opened){
+    box.classList.remove("open");
+    toast(d.missing.length
+      ? "Texto copiado — cole no Muse com Ctrl+V. Atenção: faltou preencher "+d.missing.join(" e ")+"."
+      : "Texto copiado — cole no Muse com Ctrl+V");
+  }else{
+    /* aba bloqueada: deixa a caixa aberta com o link pra abrir o Muse na mão */
+    refreshMuseBox();
+    box.classList.add("open");
+    document.getElementById("museOk").textContent="Texto copiado! Clica em Abrir o Muse e cola com Ctrl+V.";
+    toast("Texto copiado — abre o Muse e cola com Ctrl+V");
+  }
+}
+function museCopyFailed(opened){
+  var box=document.getElementById("museBox");
+  refreshMuseBox();
+  box.classList.add("open");
+  document.getElementById("museOk").textContent="Não consegui copiar automaticamente — usa o botão Copiar texto aqui embaixo.";
+  box.scrollIntoView({behavior:"smooth",block:"nearest"});
+  toast(opened
+    ? "Abri o Muse, mas não consegui copiar o texto — copia aqui embaixo e cola lá com Ctrl+V."
+    : "Não consegui copiar automaticamente — copia o texto aqui embaixo e cola no Muse com Ctrl+V.");
+}
 function connectMuse(){
   var box=document.getElementById("museBox");
-  box.classList.add("open");
-  document.getElementById("museOk").textContent="";
-  refreshMuseBox();
-  box.scrollIntoView({behavior:"smooth",block:"nearest"});
+  if(museConnected){
+    /* selinho "● Conectado": reabre a caixa pra ver/copiar o texto de novo */
+    document.getElementById("museOk").textContent="";
+    refreshMuseBox();
+    box.classList.add("open");
+    box.scrollIntoView({behavior:"smooth",block:"nearest"});
+    return;
+  }
   var d=museTextData();
-  toast(d.missing.length
-    ? "Texto pronto com seu equipamento — só falta colar o link do vídeo antes de enviar."
-    : "Texto pronto: copia e cola no seu Muse.");
+  refreshMuseBox();
+  document.getElementById("museOk").textContent="";
+  /* copia e abre na mesma ação do clique, senão o navegador bloqueia a aba */
+  if(copyTextSync(d.text)){
+    museCopied(d,openMuseTab());
+    return;
+  }
+  var opened=openMuseTab();
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(d.text).then(
+      function(){ museCopied(d,opened); },
+      function(){ museCopyFailed(opened); }
+    );
+    toast(opened?"Abrindo o Muse…":"Copiando o texto…");
+  }else{
+    museCopyFailed(opened);
+  }
 }
 function copyMuseText(){
   refreshMuseBox();
@@ -1200,7 +1413,7 @@ function copyMuseText(){
     museConnected=true;
     renderConnectButton();
     document.getElementById("museBox").classList.remove("open");
-    toast("Conectado! Texto copiado — cola no seu Muse que ele monta o timbre.");
+    toast("Texto copiado — cole no Muse com Ctrl+V");
   }
   function fallback(){
     ta.focus(); ta.select();
@@ -1284,7 +1497,9 @@ document.addEventListener("click",function(ev){
   }
   else if(act==="discard"){
     if(state.templateKey && TEMPLATES[state.templateKey]){
+      var bk=state.bankKey;
       loadTemplate(state.templateKey);
+      state.bankKey=bk; renderBanks();
       toast("Ajustes descartados, cadeia de volta ao que foi montado.");
     }else{
       toast("Esse preset veio de um arquivo seu — pra voltar, abre o arquivo salvo de novo.");
@@ -1298,6 +1513,7 @@ document.addEventListener("click",function(ev){
       ? "Só 1 cena: a tela e o arquivo salvo levam apenas a cena base. A cadeia e os knobs ficam como estão."
       : "Banco com 4 cenas: as quatro voltam pra tela e pro arquivo salvo, sem perder nada.");
   }
+  else if(act==="bank"){ loadBank(el.getAttribute("data-bank")); }
   else if(act==="build"){ buildFromText(); }
   else if(act==="connect-muse"){ connectMuse(); }
   else if(act==="copy-muse"){ copyMuseText(); }
